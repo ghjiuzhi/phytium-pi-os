@@ -1,0 +1,4 @@
+config BR2_PACKAGE_PHYUBOOT
+	bool "phyuboot"
+	help
+	  Phytium Pi uboot firmware

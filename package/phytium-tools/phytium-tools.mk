@@ -1,0 +1,27 @@
+################################################################################
+#
+# phytium-tools
+#
+################################################################################
+
+PHYTIUM_TOOLS_VERSION = 0.1
+PHYTIUM_TOOLS_SITE = package/phytium-tools/src
+PHYTIUM_TOOLS_SITE_METHOD = local
+PHYTIUM_TOOLS_INSTALL_TARGET_CMDS = YES
+
+define  PHYTIUM_TOOLS_INSTALL_TARGET_CMDS
+        mkdir -p $(TARGET_DIR)/usr/bin
+	mkdir -p $(TARGET_DIR)/lib/firmware/rtlbt
+	mkdir -p $(TARGET_DIR)/lib/systemd/system/
+	mkdir -p $(TARGET_DIR)/usr/share/images/desktop-base/
+	mkdir -p $(TARGET_DIR)/usr/share/lightdm/lightdm-gtk-greeter.conf.d/
+	mkdir -p $(TARGET_DIR)/usr/share/desktop-base/profiles/xdg-config/xfce4/xfconf/xfce-perchannel-xml/
+	$(INSTALL) -m 777 -D $(@D)/dark.jpg $(TARGET_DIR)/usr/share/images/desktop-base/
+	$(INSTALL) -m 755 -D $(@D)/01_debian.conf $(TARGET_DIR)/usr/share/lightdm/lightdm-gtk-greeter.conf.d/
+	$(INSTALL) -m 755 -D $(@D)/xfce4-desktop.xml  $(TARGET_DIR)/usr/share/desktop-base/profiles/xdg-config/xfce4/xfconf/xfce-perchannel-xml/
+	$(INSTALL) -m 755 -D $(@D)/rtlbt/* $(TARGET_DIR)/lib/firmware/rtlbt/
+	$(INSTALL) -m 755 -D $(@D)/rtk_hciattach $(TARGET_DIR)/usr/bin/
+	$(INSTALL) -m 644 -D $(@D)/systemd-hciattach.service $(TARGET_DIR)/lib/systemd/system/
+endef
+
+$(eval $(generic-package))

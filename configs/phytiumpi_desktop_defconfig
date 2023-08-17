@@ -1,0 +1,65 @@
+# Architecture
+BR2_aarch64=y
+BR2_cortex_a53=y
+
+# Filesystem
+BR2_TARGET_ROOTFS_EXT2=y
+BR2_TARGET_ROOTFS_EXT2_4=y
+BR2_TARGET_ROOTFS_EXT2_SIZE="15G"
+BR2_ROOTFS_POST_IMAGE_SCRIPT="board/phytium/post-image.sh support/scripts/genimage.sh"
+BR2_ROOTFS_POST_SCRIPT_ARGS="-c board/phytium/genimage-phytiumpi.cfg"
+
+# custom skeleton
+BR2_ROOTFS_POST_BUILD_SCRIPT="board/phytium/common/post-custom-skeleton-debian-base-11.sh"
+BR2_INIT_NONE=y
+
+# Hostname and issue
+BR2_TARGET_GENERIC_HOSTNAME="phytiumpi"
+BR2_TARGET_GENERIC_ISSUE="Welcome to Phytium Pi"
+
+# toolchain
+BR2_TOOLCHAIN_EXTERNAL=y
+BR2_TOOLCHAIN_EXTERNAL_ARM_AARCH64=y
+BR2_TOOLCHAIN_USES_GLIBC=y
+BR2_TOOLCHAIN_EXTERNAL_GLIBC=y
+
+# Linux headers same as kernel
+BR2_PACKAGE_HOST_LINUX_HEADERS_CUSTOM_4_19=y
+
+# Kernel
+BR2_LINUX_KERNEL=y
+BR2_LINUX_KERNEL_CUSTOM_GIT=y
+BR2_LINUX_KERNEL_CUSTOM_REPO_URL="https://gitee.com/phytium_embedded/phytium-linux-kernel.git"
+# kernel 5.10
+BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION="kernel_5.10_phytiumpios-v1.0"
+BR2_LINUX_KERNEL_INTREE_DTS_NAME="phytium/phytiumpi_firefly"
+BR2_LINUX_KERNEL_DTS_SUPPORT=y
+BR2_LINUX_KERNEL_DEFCONFIG="phytiumpi_firefly"
+BR2_LINUX_KERNEL_IMAGEGZ=y
+BR2_LINUX_KERNEL_NEEDS_HOST_OPENSSL=y
+BR2_ROOTFS_LINUX_HEADERS=y
+
+# Bootloader
+BR2_TARGET_GRUB2=y
+BR2_TARGET_GRUB2_ARM64_EFI=y
+
+
+# Serial port config
+BR2_TARGET_GENERIC_GETTY=y
+BR2_TARGET_GENERIC_GETTY_PORT="ttyAMA0"
+
+# required tools to create the microSD image
+BR2_PACKAGE_HOST_DOSFSTOOLS=y
+BR2_PACKAGE_HOST_GENIMAGE=y
+BR2_PACKAGE_HOST_MTOOLS=y
+BR2_PACKAGE_PHYUBOOT=y
+BR2_PACKAGE_ROOTFS_CHOWN=y
+
+# Bluetooth config tools
+BR2_PACKAGE_PHYTIUM_TOOLS=y
+
+BR2_PACKAGE_ROOTFS_DESKTOP=y
+BR2_PACKAGE_BUSYBOX=n
+
+# FFmpeg
+BR2_PACKAGE_FFMPEG=y
