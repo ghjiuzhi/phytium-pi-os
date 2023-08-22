@@ -4,10 +4,16 @@
 #
 ################################################################################
 
-VPU_LIB_VERSION = 9eff0ab36517f674ebb465bd0c9851b48d43f10a
-VPU_LIB_SITE = ssh://git@gitlab.phytium.com.cn:12022/embedded/linux/vpu-lib.git
-VPU_LIB_INSTALL_TARGET = YES
+ifeq ($(BR2_PACKAGE_VPU_LIB_CUSTOM_TARBALL),y)
+VPU_LIB_TARBALL = $(call qstrip,$(BR2_PACKAGE_VPU_LIB_CUSTOM_TARBALL_LOCATION))
+VPU_LIB_SITE = $(patsubst %/,%,$(dir $(VPU_LIB_TARBALL)))
+VPU_LIB_SOURCE = $(notdir $(VPU_LIB_TARBALL))
+else
+VPU_LIB_VERSION = 28655c1d76a99db4460a3bc85e766555d568ecee
+VPU_LIB_SITE = https://gitee.com/phytium_embedded/vpu-lib.git
 VPU_LIB_SITE_METHOD = git
+endif
+
 VPU_LIB_DEPENDENCIES = linux
 
 ifeq ($(BR2_PACKAGE_VPU_LIB_FIRMWARE),y)
