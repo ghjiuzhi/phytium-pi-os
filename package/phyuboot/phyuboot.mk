@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-PHYUBOOT_VERSION = 1.32
+PHYUBOOT_VERSION = 1.32-v2.1
 PHYUBOOT_SITE = package/phyuboot/src
 PHYUBOOT_SITE_METHOD = local
 PHYUBOOT_DEPENDENCIES = linux host-dtc
