@@ -89,6 +89,17 @@ configs/phytiumpi_linux_5.10_rt.config
 （3）镜像的输出位置  
 生成的根文件系统、内核、sdcard.img 镜像位于output/images目录。
 
+### 支持Phytium-optee
+本项目还支持编译Phytium-optee，关于Phytium-optee的信息请参考：`https://gitee.com/phytium_embedded/phytium-optee`
+defconfig默认不编译Phytium-optee，如果需要编译Phytium-optee请执行：
+（1）使用phytiumpi_xxx_defconfig作为基础配置项，合并支持optee的配置：
+`$ ./support/kconfig/merge_config.sh configs/phytiumpi_xxx_defconfig configs/phytiumpi_optee.config`
+（2）编译
+`$ make`
+（3）镜像的输出位置
+生成的根文件系统、内核、TEE OS位于output/images目录。
+后续部署及使用方法，请参考`https://gitee.com/phytium_embedded/phytium-embedded-docs/tree/master/optee`
+
 ### 支持xenomai
 本项目还支持编译xenomai，关于xenomai的信息请参考：`https://gitee.com/phytium_embedded/linux-kernel-xenomai`  
 支持将xenomai内核及用户态的库、工具编译安装到debian系统上。如果需要编译xenomai请执行：  
@@ -142,6 +153,10 @@ ethercat用户态的库、工具被安装到根文件系统：
 `$ sudo dd if=xxx/phytium-pi-os/output/images/sdcard.img of=/dev/sdb bs=1M` 
 
 （2）SD卡接到开发板，启动开发板电源，启动文件系统  
+ (3) 登陆开发板，执行lsblk 命令查看磁盘分区信息,SD 卡对应盘符为 /dev/mmcblk0.
+  需要将根目录分区 /dev/mmcblk0p1 进行扩容:
+  `$ source /usr/bin/resize.sh`
+  需重启生效
 
 # 系统支持linux-headers
 linux-headers包含构建内核外部模块所需的头文件，编译defconfig会生成linux-headers。  
