@@ -118,8 +118,7 @@ phytiumpi_xenomai_mercury_5.10.config （linux 5.10 rt内核+xenomai-v3.2.2.tar.
 （3）镜像的输出位置  
 生成的根文件系统、内核、sdcard.img 镜像位于output/images目录。  
 （4）文件的安装路径  
-xenomai用户态的库、工具被安装到根文件系统：  
-头文件安装到/usr/include/xenomai，配置文件安装到/etc，其它内容分别被安装到/usr目录下的bin，demo，lib，sbin，share。  
+xenomai用户态的库、工具被安装到根文件系统的/usr/xenomai目录。  
 关于xenomai的启动及测试工具等更多信息，请参考`https://gitee.com/phytium_embedded/phytium-embedded-docs/tree/master/xenomai`   
 
 ### 支持ethercat
@@ -139,6 +138,17 @@ xenomai用户态的库、工具被安装到根文件系统：
 ethercat用户态的库、工具被安装到根文件系统：  
 配置文件安装到/etc，其它内容分别被安装到/usr目录下的bin，include，lib，sbin，share。  
 关于ethercat的使用方法等更多信息，请参考`https://gitee.com/phytium_embedded/phytium-embedded-docs/tree/master/ethercat`  
+
+### 支持5G
+飞腾派适配了移远通信 RG200U-CN MINIPCIE 5G模块。使用默认配置文件phytiumpi_xxx_defconfig，编译的SD卡镜像不支持5G上网功能。如果需要使用
+RG200U-CN MINIPCIE 5G模块上网，需要重新编译生成SD卡镜像。  
+（1）使用phytiumpi_xxx_defconfig作为基础配置项，合并支持5G模块的配置：  
+`./support/kconfig/merge_config.sh configs/phytiumpi_desktop_defconfig configs/phytiumpi_5g.config`  
+（2）编译  
+`$ make`  
+（3）镜像的输出位置  
+生成的根文件系统、内核、sdcard.img 镜像位于output/images目录。  
+关于使用5G模块上网的详细步骤，请参考本仓库的wiki。
 
 ## 清理编译结果
 （1）`$ make clean`  

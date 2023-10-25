@@ -39,9 +39,6 @@ XENOMAI_INSTALL_STAGING = YES
 XENOMAI_INSTALL_TARGET_OPTS = DESTDIR=$(TARGET_DIR) install-user
 XENOMAI_INSTALL_STAGING_OPTS = DESTDIR=$(STAGING_DIR) install-user
 
-XENOMAI_CONF_OPTS += \
-	--includedir=/usr/include/xenomai/
-
 ifeq ($(BR2_PACKAGE_XENOMAI_MERCURY),y)
 XENOMAI_CONF_OPTS += --with-core=mercury
 else
@@ -68,31 +65,47 @@ endif
 
 XENOMAI_CONF_OPTS += $(call qstrip,$(BR2_PACKAGE_XENOMAI_ADDITIONAL_CONF_OPTS))
 
+XENOMAI_PREFIX = /usr/xenomai
+define XENOMAI_CONFIGURE_CMDS
+	(cd $(@D) && rm -rf config.cache && \
+	$(TARGET_CONFIGURE_OPTS) \
+	$(TARGET_CONFIGURE_ARGS) \
+	./configure \
+		--target=$(GNU_TARGET_NAME) \
+		--host=$(GNU_TARGET_NAME) \
+		--build=$(GNU_HOST_NAME) \
+		--prefix=$(XENOMAI_PREFIX) \
+		--exec-prefix=$(XENOMAI_PREFIX) \
+		--program-prefix="" \
+		$(XENOMAI_CONF_OPTS) \
+	)
+endef
+
 # Some of these files may be desired by some users -- at that point specific
 # config options need to be added to keep a particular set.
 define XENOMAI_REMOVE_UNNEEDED_FILES
 	for i in xeno xeno-config xeno-info wrap-link.sh ; do \
-		rm -f $(TARGET_DIR)/usr/bin/$$i ; \
+		rm -f $(TARGET_DIR)/$(XENOMAI_PREFIX)/bin/$$i ; \
 	done
 	for i in cobalt modechk ; do \
-		rm -f $(TARGET_DIR)/usr/lib/$$i.wrappers ; \
+		rm -f $(TARGET_DIR)/$(XENOMAI_PREFIX)/lib/$$i.wrappers ; \
 	done
 	for i in autotune corectl hdb rtnet nomaccfg rtcfg rtifconfig \
 		rtiwconfig rtping rtroute tdmacfg rtps slackspot version; do \
-		rm -f $(TARGET_DIR)/usr/sbin/$$i ; \
+		rm -f $(TARGET_DIR)/$(XENOMAI_PREFIX)/sbin/$$i ; \
 	done
 endef
 
-XENOMAI_POST_INSTALL_TARGET_HOOKS += XENOMAI_REMOVE_UNNEEDED_FILES
+# XENOMAI_POST_INSTALL_TARGET_HOOKS += XENOMAI_REMOVE_UNNEEDED_FILES
 
 ifeq ($(BR2_PACKAGE_XENOMAI_TESTSUITE),)
 define XENOMAI_REMOVE_TESTSUITE
-	rm -rf $(TARGET_DIR)/usr/share/xenomai/
+	rm -rf $(TARGET_DIR)/$(XENOMAI_PREFIX)/share/xenomai/
 	for i in clocktest gpiotest latency smokey spitest switchtest \
 		xeno-test-run-wrapper dohell xeno-test-run xeno-test ; do \
-		rm -f $(TARGET_DIR)/usr/bin/$$i ; \
+		rm -f $(TARGET_DIR)/$(XENOMAI_PREFIX)/bin/$$i ; \
 	done
-	rm -rf $(TARGET_DIR)/usr/demo/
+	rm -rf $(TARGET_DIR)/$(XENOMAI_PREFIX)/demo/
 endef
 
 XENOMAI_POST_INSTALL_TARGET_HOOKS += XENOMAI_REMOVE_TESTSUITE
@@ -101,9 +114,9 @@ endif
 ifeq ($(BR2_PACKAGE_XENOMAI_RTCAN),)
 define XENOMAI_REMOVE_RTCAN_PROGS
 	for i in rtcanrecv rtcansend ; do \
-		rm -f $(TARGET_DIR)/usr/bin/$$i ; \
+		rm -f $(TARGET_DIR)/$(XENOMAI_PREFIX)/bin/$$i ; \
 	done
-	rm -f $(TARGET_DIR)/usr/sbin/rtcanconfig
+	rm -f $(TARGET_DIR)/$(XENOMAI_PREFIX)/sbin/rtcanconfig
 endef
 
 XENOMAI_POST_INSTALL_TARGET_HOOKS += XENOMAI_REMOVE_RTCAN_PROGS
@@ -113,12 +126,12 @@ ifeq ($(BR2_PACKAGE_XENOMAI_ANALOGY),)
 define XENOMAI_REMOVE_ANALOGY
 	for i in cmd_read cmd_write cmd_bits insn_read insn_write insn_bits \
 			wf_generate ; do \
-		rm -f $(TARGET_DIR)/usr/bin/$$i ; \
+		rm -f $(TARGET_DIR)/$(XENOMAI_PREFIX)/bin/$$i ; \
 	done
 	for i in analogy_config analogy_calibrate ; do \
-		rm -f $(TARGET_DIR)/usr/sbin/$$i ; \
+		rm -f $(TARGET_DIR)/$(XENOMAI_PREFIX)/sbin/$$i ; \
 	done
-	rm -f $(TARGET_DIR)/usr/lib/libanalogy.*
+	rm -f $(TARGET_DIR)/$(XENOMAI_PREFIX)/lib/libanalogy.*
 endef
 
 XENOMAI_POST_INSTALL_TARGET_HOOKS += XENOMAI_REMOVE_ANALOGY
@@ -135,7 +148,7 @@ XENOMAI_REMOVE_LIBS_LIST += $(if $(BR2_PACKAGE_XENOMAI_VRTX_SKIN),,vrtx)
 
 define XENOMAI_REMOVE_LIBS
 	for i in $(XENOMAI_REMOVE_LIBS_LIST) ; do \
-		rm -f $(TARGET_DIR)/usr/lib/lib$$i.* ; \
+		rm -f $(TARGET_DIR)/$(XENOMAI_PREFIX)/lib/lib$$i.* ; \
 	done
 endef
 
