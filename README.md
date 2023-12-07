@@ -68,7 +68,7 @@ phytiumpi_desktop_defconfig
 生成的根文件系统、内核、sdcard.img 镜像位于output/images目录。 
 
 #### phytiumpi img 镜像
-目前buildroot支持编译phytiumpi img 镜像（sdcard.img），生成的phytiumpi img 镜像位于output/images目录。sdcard.img 镜像包含了根文件系统、内核、设备树。
+目前phytiumpios支持编译phytiumpi img 镜像（sdcard.img），生成的phytiumpi img 镜像位于output/images目录。sdcard.img 镜像包含了根文件系统、内核、设备树。
 使用sdcard.img 镜像安装系统，不需要像之前那样将存储设备手动分区再拷贝文件，只需要将sdcard.img文件写入存储设备即可。  
 
 ### 更换文件系统的linux内核版本
@@ -156,17 +156,62 @@ RG200U-CN MINIPCIE 5G模块上网，需要重新编译生成SD卡镜像。
 （2）`$ make distclean`  
 重置buildroot，删除所有编译结果、下载目录以及配置。  
 
+## 树外构建
+默认情况下，phytiumpios生成的所有内容都存储在buildroot源码目录的output目录，然而，phytiumpios也支持树外构建。树外构建允许使用除output以外的其他输出目录。使用树外构建时，phytiumpios的.config和临时文件也存储在输出目录中。这意味着使用相同的phytiumpios源码树，只要使用不同的输出目录，可以并行运行多个构建。  
+使用树外构建进行配置的方式有以下三种：  
+（1）在phytiumpios源码目录运行，使用O变量指定输出目录：  
+`$ make O=xxx/foo-output phytiumpi_xxx_defconfig`  
+（2）在一个空的输出目录运行，需要指定O变量和phytiumpios源码树的路径：  
+`$ mkdir xxx/foo-output`  
+`$ cd xxx/foo-output`  
+`$ make -C xxx/phytiumpios/ O=$(pwd) phytiumpi_xxx_defconfig`  
+（3）对于使用merge_config.sh合并配置文件的情况，在phytiumpios源码目录运行：  
+`$ mkdir xxx/foo-output`  
+`$ ./support/kconfig/merge_config.sh -O xxx/foo-output configs/phytiumpi_xxx_defconfig configs/phytiumpi_xxx.config`  
+
+运行上述命令之一，phytiumpios会在输出目录中创建一个Makefile，所以在输出目录中再次运行make时，不再需要指定O变量和phytiumpios源码树的路径。  
+因此配置完成后，编译的命令为：  
+`$ cd xxx/foo-output`  
+`$ make`   
+
+## phytiumpios中修改内核进行编译  
+phytiumpios中编译内核源码的目录是`output/build/linux-<version>`，如果在该目录对内核进行了修改（例如修改内核配置或源码），
+当运行`make clean`后该目录会被删除，所以在该目录中直接修改内核是不合适的。  
+因此，phytiumpios对于这种情况提供了一种机制：`<PKG>_OVERRIDE_SRCDIR`机制。  
+操作方法是，创建一个叫做local.mk的文件，其内容是：
+```
+$ cat local.mk 
+LINUX_OVERRIDE_SRCDIR = /home/xxx/linux-kernel
+```
+将local.mk文件和phytiumpios的.config文件放在同一目录下，对于树内构建是buildroot顶层源码目录，对于树外构建是树外构建的输出目录。  
+LINUX_OVERRIDE_SRCDIR指定了一个本地的内核源码目录，这样phytiumpios就不会去下载、解压、打补丁内核源码了，而是使用LINUX_OVERRIDE_SRCDIR
+指定的内核源码目录。   
+这样开发人员首先在LINUX_OVERRIDE_SRCDIR指定的目录对内核进行修改，然后运行`make linux-rebuild`或者 `make linux-reconfigure`即可。
+该命令首先将LINUX_OVERRIDE_SRCDIR中的内核源码同步到`output/build/linux-custom`目录，然后进行配置、编译、安装。  
+如果想要编译、安装内核，并重新生成系统镜像，请运行`make linux-rebuild all`。  
+
 # 在开发板上启动文件系统
 ## 在phytiumpi开发板上启动文件系统
 ### 使用U-Boot启动文件系统（使用phytiumpi img 镜像）
 （1）将phytiumpi img 镜像（sdcard.img）写入sd卡：  
-`$ sudo dd if=xxx/phytium-pi-os/output/images/sdcard.img of=/dev/sdb bs=1M` 
+`$ sudo dd if=xxx/phytium-pi-os/output/images/sdcard.img of=/dev/sdb bs=1M`  
 
+本项目还提供了将img镜像烧录进sd卡并进行md5值校验的脚本，确保烧录正确。该脚本需在顶层目录下执行，用法为以下其中之一：  
+`$ sudo ./board/phytium/dd_and_checkMD5.sh /dev/sdx desktop`   
+`$ sudo ./board/phytium/dd_and_checkMD5.sh /dev/sdx no_desktop`  
+其中，/dev/sdx表示sd卡对应的设备节点名称；  
+如果编译的是phytium_desktop_defconfig，使用第一条命令；  
+如果编译的是phytium_defconfig，使用第二条命令。  
 （2）SD卡接到开发板，启动开发板电源，启动文件系统  
- (3) 登陆开发板，执行lsblk 命令查看磁盘分区信息,SD 卡对应盘符为 /dev/mmcblk0.
+（3）登陆开发板，执行lsblk 命令查看磁盘分区信息,SD 卡对应盘符为 /dev/mmcblk0.
   需要将根目录分区 /dev/mmcblk0p1 进行扩容:
   `$ source /usr/bin/resize.sh`
-  需重启生效
+  需重启生效  
+（4）开发板运行时，如果需要更换uboot、Image和dtb，本项目提供了对应脚本，用法如下：  
+`$ sudo runtime_replaceBootloader.sh all`  
+`$ sudo runtime_replaceBootloader.sh uboot`  
+`$ sudo runtime_replaceBootloader.sh image`  
+以上三条命令分别实现了更换uboot+image+dtb、更换uboot和更换image+dtb的功能，要求当前目录下有fip-all.bin和fitImage文件。  
 
 # 系统支持linux-headers
 linux-headers包含构建内核外部模块所需的头文件，编译defconfig会生成linux-headers。  
