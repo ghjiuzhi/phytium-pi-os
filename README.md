@@ -6,7 +6,7 @@
 # 开发环境
 ## 系统要求
 Buildroot被设计为在x86 Linux系统上运行，我们只支持在ubuntu20.04、ubuntu22.04、debian11这三种主机系统上运行phytium-pi-os，不支持其他系统。
-首先，Buildroot需要主机系统上安装如下Linux程序，请检查是否已安装：
+首先，phytium-pi-os需要主机系统上安装如下Linux程序，请检查是否已安装：
 ```
 • Build tools:
 – which
@@ -41,12 +41,12 @@ Buildroot被设计为在x86 Linux系统上运行，我们只支持在ubuntu20.04
 
 # 查看支持的defconfig
 为飞腾派构建的文件系统的配置文件位于configs目录。  
-在phytiumpios根目录下执行`$ make list-defconfigs`，返回configs目录中的defconfig配置文件。  
+在phytium-pi-os根目录下执行`$ make list-defconfigs`，返回configs目录中的defconfig配置文件。  
 ```
-$ cd xxx/phytiumpios
+$ cd xxx/phytium-pi-os
 $ make list-defconfigs
 ```
-其中以phytium开头的为飞腾相关的defconfig配置文件，包含：  
+其中以phytiumpi开头的为飞腾相关的defconfig配置文件，包含：  
 ```
 phytiumpi_defconfig      - Build for phytiumpi
 phytiumpi_desktop_defconfig - Build for phytiumpi with desktop
@@ -68,7 +68,7 @@ phytiumpi_desktop_defconfig
 生成的根文件系统、内核、sdcard.img 镜像位于output/images目录。 
 
 #### phytiumpi img 镜像
-目前phytiumpios支持编译phytiumpi img 镜像（sdcard.img），生成的phytiumpi img 镜像位于output/images目录。sdcard.img 镜像包含了根文件系统、内核、设备树。
+目前phytium-pi-os支持编译phytiumpi img 镜像（sdcard.img），生成的phytiumpi img 镜像位于output/images目录。sdcard.img 镜像包含了根文件系统、内核、设备树。
 使用sdcard.img 镜像安装系统，不需要像之前那样将存储设备手动分区再拷贝文件，只需要将sdcard.img文件写入存储设备即可。  
 
 ### 更换文件系统的linux内核版本
@@ -154,37 +154,37 @@ RG200U-CN MINIPCIE 5G模块上网，需要重新编译生成SD卡镜像。
 （1）`$ make clean`  
 删除所有编译结果，包括output目录下的所有内容。当编译完一个文件系统后，编译另一个文件系统前，需要执行此命令。  
 （2）`$ make distclean`  
-重置buildroot，删除所有编译结果、下载目录以及配置。  
+重置phytium-pi-os，删除所有编译结果、下载目录以及配置。  
 
 ## 树外构建
-默认情况下，phytiumpios生成的所有内容都存储在buildroot源码目录的output目录，然而，phytiumpios也支持树外构建。树外构建允许使用除output以外的其他输出目录。使用树外构建时，phytiumpios的.config和临时文件也存储在输出目录中。这意味着使用相同的phytiumpios源码树，只要使用不同的输出目录，可以并行运行多个构建。  
+默认情况下，phytium-pi-os生成的所有内容都存储在phytium-pi-os源码目录的output目录，然而，phytium-pi-os也支持树外构建。树外构建允许使用除output以外的其他输出目录。使用树外构建时，phytium-pi-os的.config和临时文件也存储在输出目录中。这意味着使用相同的phytium-pi-os源码树，只要使用不同的输出目录，可以并行运行多个构建。  
 使用树外构建进行配置的方式有以下三种：  
-（1）在phytiumpios源码目录运行，使用O变量指定输出目录：  
+（1）在phytium-pi-os源码目录运行，使用O变量指定输出目录：  
 `$ make O=xxx/foo-output phytiumpi_xxx_defconfig`  
-（2）在一个空的输出目录运行，需要指定O变量和phytiumpios源码树的路径：  
+（2）在一个空的输出目录运行，需要指定O变量和phytium-pi-os源码树的路径：  
 `$ mkdir xxx/foo-output`  
 `$ cd xxx/foo-output`  
-`$ make -C xxx/phytiumpios/ O=$(pwd) phytiumpi_xxx_defconfig`  
-（3）对于使用merge_config.sh合并配置文件的情况，在phytiumpios源码目录运行：  
+`$ make -C xxx/phytium-pi-os/ O=$(pwd) phytiumpi_xxx_defconfig`  
+（3）对于使用merge_config.sh合并配置文件的情况，在phytium-pi-os源码目录运行：  
 `$ mkdir xxx/foo-output`  
 `$ ./support/kconfig/merge_config.sh -O xxx/foo-output configs/phytiumpi_xxx_defconfig configs/phytiumpi_xxx.config`  
 
-运行上述命令之一，phytiumpios会在输出目录中创建一个Makefile，所以在输出目录中再次运行make时，不再需要指定O变量和phytiumpios源码树的路径。  
+运行上述命令之一，phytium-pi-os会在输出目录中创建一个Makefile，所以在输出目录中再次运行make时，不再需要指定O变量和phytium-pi-os源码树的路径。  
 因此配置完成后，编译的命令为：  
 `$ cd xxx/foo-output`  
 `$ make`   
 
-## phytiumpios中修改内核进行编译  
-phytiumpios中编译内核源码的目录是`output/build/linux-<version>`，如果在该目录对内核进行了修改（例如修改内核配置或源码），
+## phytium-pi-os中修改内核进行编译  
+phytium-pi-os中编译内核源码的目录是`output/build/linux-<version>`，如果在该目录对内核进行了修改（例如修改内核配置或源码），
 当运行`make clean`后该目录会被删除，所以在该目录中直接修改内核是不合适的。  
-因此，phytiumpios对于这种情况提供了一种机制：`<PKG>_OVERRIDE_SRCDIR`机制。  
+因此，phytium-pi-os对于这种情况提供了一种机制：`<PKG>_OVERRIDE_SRCDIR`机制。  
 操作方法是，创建一个叫做local.mk的文件，其内容是：
 ```
 $ cat local.mk 
 LINUX_OVERRIDE_SRCDIR = /home/xxx/linux-kernel
 ```
-将local.mk文件和phytiumpios的.config文件放在同一目录下，对于树内构建是buildroot顶层源码目录，对于树外构建是树外构建的输出目录。  
-LINUX_OVERRIDE_SRCDIR指定了一个本地的内核源码目录，这样phytiumpios就不会去下载、解压、打补丁内核源码了，而是使用LINUX_OVERRIDE_SRCDIR
+将local.mk文件和phytium-pi-os的.config文件放在同一目录下，对于树内构建是phytium-pi-os顶层源码目录，对于树外构建是树外构建的输出目录。  
+LINUX_OVERRIDE_SRCDIR指定了一个本地的内核源码目录，这样phytium-pi-os就不会去下载、解压、打补丁内核源码了，而是使用LINUX_OVERRIDE_SRCDIR
 指定的内核源码目录。   
 这样开发人员首先在LINUX_OVERRIDE_SRCDIR指定的目录对内核进行修改，然后运行`make linux-rebuild`或者 `make linux-reconfigure`即可。
 该命令首先将LINUX_OVERRIDE_SRCDIR中的内核源码同步到`output/build/linux-custom`目录，然后进行配置、编译、安装。  
@@ -200,8 +200,8 @@ LINUX_OVERRIDE_SRCDIR指定了一个本地的内核源码目录，这样phytiump
 `$ sudo ./board/phytium/dd_and_checkMD5.sh /dev/sdx desktop`   
 `$ sudo ./board/phytium/dd_and_checkMD5.sh /dev/sdx no_desktop`  
 其中，/dev/sdx表示sd卡对应的设备节点名称；  
-如果编译的是phytium_desktop_defconfig，使用第一条命令；  
-如果编译的是phytium_defconfig，使用第二条命令。  
+如果编译的是phytiumpi_desktop_defconfig，使用第一条命令；  
+如果编译的是phytiumpi_defconfig，使用第二条命令。  
 （2）SD卡接到开发板，启动开发板电源，启动文件系统  
 （3）登陆开发板，执行lsblk 命令查看磁盘分区信息,SD 卡对应盘符为 /dev/mmcblk0.
   需要将根目录分区 /dev/mmcblk0p1 进行扩容:
@@ -219,7 +219,7 @@ linux-headers包含构建内核外部模块所需的头文件，编译defconfig�
 
 ## 交叉编译内核模块
 编译phytiumpi_xxx_defconfig，会在`output/target/usr/src`目录中安装linux-headers-version。   
-使用buildroot的工具链来交叉编译内核模块，buildroot工具链位于`output/host/bin`，工具链的sysroot为
+使用phytium-pi-os的工具链来交叉编译内核模块，phytium-pi-os工具链位于`output/host/bin`，工具链的sysroot为
 `output/host/aarch64-buildroot-linux-gnu/sysroot`。  
 
 交叉编译内核外部模块的命令为：
@@ -232,7 +232,7 @@ modules
 ```
 
 ## 开发板上编译内核模块
-buildroot将linux-headers-version安装在根文件系统的`/usr/src`目录下，
+phytium-pi-os将linux-headers-version安装在根文件系统的`/usr/src`目录下，
 并为它创建了一个软链接`/lib/modules/version/build`。  
 注意，由于linux-headers是在x86-64主机交叉编译生成的，在开发板上直接使用它编译内核模块会报错：  
 `/bin/sh: 1: scripts/basic/fixdep: Exec format error`。  
@@ -245,26 +245,26 @@ buildroot将linux-headers-version安装在根文件系统的`/usr/src`目录下�
 在开发板上编译内核外部模块的命令为：  
 `make -C /lib/modules/5.10.153-phytium-embeded/build M=$PWD modules`
 
-# buildroot编译新的应用软件
-本节简单介绍如何通过buildroot交叉编译能运行在开发板上的应用软件，完整的教程请参考buildroot用户手册manual.pdf。  
-## buildroot软件包介绍
-buildroot中所有用户态的软件包都在package目录，每个软件包有自己的目录`package/<pkg>`，其中`<pkg>`是小写的软件包名。这个目录包含：  
+# phytium-pi-os编译新的应用软件
+本节简单介绍如何通过phytium-pi-os交叉编译能运行在开发板上的应用软件，完整的教程请参考用户手册manual.pdf。  
+## phytium-pi-os软件包介绍
+phytium-pi-os中所有用户态的软件包都在package目录，每个软件包有自己的目录`package/<pkg>`，其中`<pkg>`是小写的软件包名。这个目录包含：  
 （1）`Config.in`文件，用Kconfig语言编写，描述了包的配置选项。  
 （2）`<pkg>.mk`文件，用make编写，描述了包如何构建，即从哪里获取源码，如何编译和安装等。  
 （3）`<pkg>.hash`文件，提供hash值，检查下载文件的完整性，如检查下载的软件包源码是否完整，这个文件是可选的。  
 （4）`*.patch`文件，在编译之前应用于源码的补丁文件，这个文件是可选的。  
 （5）可能对包有用的其他文件。
-## 编写buildroot软件包
+## 编写phytium-pi-os软件包
 首先创建软件包的目录`package/<pkg>`，然后编写该软件包中的文件。  
-buildroot中的软件包基本上由`Config.in`和`<pkg>.mk`两个文件组成。关于如何编写这两个文件，大家可以参考`package/<vpu-lib>`和
-buildroot用户手册，这里简单概括一下。  
+phytium-pi-os中的软件包基本上由`Config.in`和`<pkg>.mk`两个文件组成。关于如何编写这两个文件，大家可以参考`package/<vpu-lib>`和
+用户手册manual.pdf，这里简单概括一下。  
 （1）`Config.in`文件中必须包含启用或禁用该包的选项，而且必须命名为`BR2_PACKAGE_<PKG>`，其中`<PKG>`是大写的软件包名，这个选项的值是布尔类型。
 也可以定义其他功能选项来进一步配置该软件包。然后还必须在`package/Config.in`文件中包含该文件：  
 `source "package/<pkg>/Config.in"`  
 （2）`<pkg>.mk`文件看起来不像普通的Makefile文件，而是一连串的变量定义，而且必须以大写的包名作为变量的前缀。最后以调用软件包的基础结构（package
 infrastructure）结束。变量告诉软件包的基础结构要做什么。  
 对于使用手写Makefile来编译的软件源码，在`<pkg>.mk`中调用generic-package基础结构。generic-package基础结构实现了包的下载、提取、打补丁。
-而配置、编译和安装由`<pkg>.mk`文件描述。`<pkg>.mk`文件中可以设置的变量及其含义，请参考buildroot用户手册。  
+而配置、编译和安装由`<pkg>.mk`文件描述。`<pkg>.mk`文件中可以设置的变量及其含义，请参考用户手册manual.pdf。  
 ## 编译软件包 
 （1）单独编译软件包
 ```
@@ -275,8 +275,8 @@ $ make <pkg>
 
 （2）将软件包编译进根文件系统
 ```
-在phytium_xxx_defconfig中添加一行BR2_PACKAGE_<PKG>=y
-$ make phytium_xxx_defconfig
+在phytiumpi_xxx_defconfig中添加一行BR2_PACKAGE_<PKG>=y
+$ make phytiumpi_xxx_defconfig
 $ make
 ```
 
