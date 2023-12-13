@@ -16,18 +16,11 @@ SKELETON_CUSTOM_PROVIDES = skeleton
 SKELETON_CUSTOM_INSTALL_STAGING = YES
 
 
-ifneq ($(call qstrip,$(BR2_ROOTFS_SKELETON_CUSTOM_SITE)),)
-SKELETON_CUSTOM_SITE = $(call qstrip,$(BR2_ROOTFS_SKELETON_CUSTOM_SITE))
-SKELETON_CUSTOM_SOURCE = $(call qstrip,$(BR2_ROOTFS_SKELETON_CUSTOM_SOURCE))
-SKELETON_CUSTOM_SITE_METHOD = $(call qstrip,$(BR2_ROOTFS_SKELETON_CUSTOM_SITE_METHOD))
-SKELETON_CUSTOM_EXTRACT = $(call qstrip,$(BR2_ROOTFS_SKELETON_CUSTOM_EXTRACT))
-
-define SKELETON_CUSTOM_EXTRACT_CMDS
-        if [ $(BR2_ROOTFS_SKELETON_CUSTOM_EXTRACT_IGNORE_ERROR) = y ]; then \
-                cd $(@D) && $(SKELETON_CUSTOM_EXTRACT) $(DL_DIR)/skeleton-custom/$(SKELETON_CUSTOM_SOURCE) || true; \
-        else \
-                cd $(@D) && $(SKELETON_CUSTOM_EXTRACT) $(DL_DIR)/skeleton-custom/$(SKELETON_CUSTOM_SOURCE); \
-        fi
+ifeq ($(BR2_ROOTFS_SKELETON_DEBIAN),y)
+define SKELETON_CUSTOM_BUILD_CMDS
+	$(foreach s, $(call qstrip,$(BR2_ROOTFS_POST_CUSTOM_SKELETON_SCRIPT)), \
+		@$(call MESSAGE,"Executing post-skeleton-custom scripts $(s)")$(sep) \
+		$(EXTRA_ENV) $(s) $(@D) $(call qstrip,$(BR2_ROOTFS_POST_SCRIPT_ARGS))$(sep))
 endef
 
 define SKELETON_CUSTOM_INSTALL_TARGET_CMDS
@@ -41,6 +34,15 @@ define SKELETON_CUSTOM_INSTALL_STAGING_CMDS
         $(call SYSTEM_RSYNC,$(@D),$(STAGING_DIR))
         cd $(STAGING_DIR)/var && rm run && ln -sf ../run run && rm lock && ln -sf ../run/lock lock
 endef
+
+define SKELETON_CUSTOM_REMOVE_PERMISSION_FOR_SSH_FILES
+	if [ -d $(TARGET_DIR)/etc/ssh ]; then \
+		chmod go-r $(TARGET_DIR)/etc/ssh/ssh_host_ecdsa_key; \
+		chmod go-r $(TARGET_DIR)/etc/ssh/ssh_host_ed25519_key; \
+		chmod go-r $(TARGET_DIR)/etc/ssh/ssh_host_rsa_key; \
+	fi	
+endef
+SKELETON_CUSTOM_POST_INSTALL_TARGET_HOOKS += SKELETON_CUSTOM_REMOVE_PERMISSION_FOR_SSH_FILES
 
 else
 
