@@ -23,6 +23,7 @@ define  PHYTIUM_TOOLS_INSTALL_TARGET_CMDS
 	$(INSTALL) -m 755 -D $(@D)/rtk_hciattach $(TARGET_DIR)/usr/bin/
 	$(INSTALL) -m 755 -D $(@D)/resize.sh  $(TARGET_DIR)/usr/bin/
 	$(INSTALL) -m 644 -D $(@D)/systemd-hciattach.service $(TARGET_DIR)/lib/systemd/system/
+	$(INSTALL) -m 755 -D $(@D)/runtime_replace_bootloader.sh  $(TARGET_DIR)/usr/bin/
 endef
 
 $(eval $(generic-package))

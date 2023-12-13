@@ -10,8 +10,12 @@ BR2_ROOTFS_POST_IMAGE_SCRIPT="board/phytium/post-image.sh support/scripts/genima
 BR2_ROOTFS_POST_SCRIPT_ARGS="-c board/phytium/genimage-phytiumpi.cfg"
 
 # custom skeleton
-BR2_ROOTFS_POST_BUILD_SCRIPT="board/phytium/common/post-custom-skeleton-debian-base-11.sh"
+BR2_ROOTFS_SKELETON_CUSTOM=y
+BR2_ROOTFS_SKELETON_DEBIAN=y
+BR2_ROOTFS_POST_CUSTOM_SKELETON_SCRIPT="board/phytium/common/post-custom-skeleton-debian-11.sh"
+BR2_ROOTFS_POST_BUILD_SCRIPT="board/phytium/common/post-build.sh"
 BR2_INIT_NONE=y
+BR2_ENABLE_LOCALE_PURGE=n
 #BR2_ROOTFS_CHOWN=y
 
 # Hostname and issue
@@ -61,3 +65,6 @@ BR2_PACKAGE_PHYUBOOT=y
 
 # FFmpeg
 BR2_PACKAGE_FFMPEG=y
+
+# Phytium_tools
+BR2_PACKAGE_PHYTIUM_TOOLS=y
