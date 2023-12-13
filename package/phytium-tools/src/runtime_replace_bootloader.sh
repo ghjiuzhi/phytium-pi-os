@@ -1,5 +1,5 @@
 #!/bin/bash
-#  runtime_replaceBootloader.sh - Providing the method for performing runtime replacement of the bootloader for phytiumpi.
+#  runtime_replace_bootloader.sh - Providing the method for performing runtime replacement of the bootloader for phytiumpi.
 
 usage()
 {

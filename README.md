@@ -8,7 +8,7 @@
 Buildroot被设计为在x86 Linux系统上运行，结合其他因素，本仓库只支持在ubuntu20.04、ubuntu22.04、debian11这三种x86系统上进行开发，不支持其他系统。
 首先，Buildroot需要主机系统上安装如下Linux程序，请检查是否已安装：
 ```
-• Build tools:主机
+• Build tools:
 – which
 – sed
 – make (version 3.81 or any later)
@@ -37,7 +37,7 @@ Buildroot被设计为在x86 Linux系统上运行，结合其他因素，本仓�
 对于debian11系统，需要设置PATH环境变量：`PATH=$PATH:/usr/sbin`  
 
 ## 下载Phytium Pi OS
-`$ git clone https://gitee.com/phytium_embedded/phytium-pi-os`
+`$ git clone https://gitee.com/phytium_embedded/phytium-pi-os`  
 克隆后，将会生成phytium-pi-os目录，我们称之为源码根目录，若无另外说明，下面的操作命令都是基于该源码根目录进行描述的
 # 查看支持的defconfig
 为飞腾派构建的文件系统的配置文件位于configs目录。  
@@ -91,13 +91,13 @@ configs/phytiumpi_linux_5.10_rt.config
 
 ### 支持Phytium-optee
 本项目还支持编译Phytium-optee，关于Phytium-optee的信息请参考：`https://gitee.com/phytium_embedded/phytium-optee`
-defconfig默认不编译Phytium-optee，如果需要编译Phytium-optee请执行：
-（1）使用phytiumpi_xxx_defconfig作为基础配置项，合并支持optee的配置：
-`$ ./support/kconfig/merge_config.sh configs/phytiumpi_xxx_defconfig configs/phytiumpi_optee.config`
-（2）编译
-`$ make`
-（3）镜像的输出位置
-生成的根文件系统、内核、TEE OS位于output/images目录。
+defconfig默认不编译Phytium-optee，如果需要编译Phytium-optee请执行：  
+（1）使用phytiumpi_xxx_defconfig作为基础配置项，合并支持optee的配置：  
+`$ ./support/kconfig/merge_config.sh configs/phytiumpi_xxx_defconfig configs/phytiumpi_optee.config`  
+（2）编译  
+`$ make`  
+（3）镜像的输出位置  
+生成的根文件系统、内核、TEE OS位于output/images目录。  
 后续部署及使用方法，请参考`https://gitee.com/phytium_embedded/phytium-embedded-docs/tree/master/optee`
 
 ### 支持xenomai
