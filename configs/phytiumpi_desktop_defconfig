@@ -16,7 +16,6 @@ BR2_ROOTFS_POST_CUSTOM_SKELETON_SCRIPT="board/phytium/common/post-custom-skeleto
 BR2_ROOTFS_POST_BUILD_SCRIPT="board/phytium/common/post-build.sh"
 BR2_INIT_NONE=y
 BR2_ENABLE_LOCALE_PURGE=n
-#BR2_ROOTFS_CHOWN=y
 
 # Hostname and issue
 BR2_TARGET_GENERIC_HOSTNAME="phytiumpi"
