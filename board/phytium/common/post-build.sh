@@ -102,7 +102,7 @@ main()
 		fi
 	fi
 
-	if grep -Eq "^BR2_ROOTFS_CHOWN=y$" ${BR2_CONFIG}; then
+	if grep -Eq "^BR2_PACKAGE_ROOTFS_CHOWN=y$" ${BR2_CONFIG}; then
 		sudo chroot ${1} systemctl enable systemd-rootfs-chown.service
 	fi
 
