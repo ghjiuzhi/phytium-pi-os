@@ -591,7 +591,7 @@ prepare: $(BUILD_DIR)/buildroot-config/auto.conf
 		$(EXTRA_ENV) $(s) $(TARGET_DIR) $(call qstrip,$(BR2_ROOTFS_POST_SCRIPT_ARGS))$(sep))
 
 .PHONY: world
-world: target-post-image
+world: grant_sudo_perm target-post-image
 
 .PHONY: prepare-sdk
 prepare-sdk: world
@@ -819,6 +819,13 @@ target-post-image: $(TARGETS_ROOTFS) target-finalize staging-finalize
 	@$(foreach s, $(call qstrip,$(BR2_ROOTFS_POST_IMAGE_SCRIPT)), \
 		$(call MESSAGE,"Executing post-image script $(s)"); \
 		$(EXTRA_ENV) $(s) $(BINARIES_DIR) $(call qstrip,$(BR2_ROOTFS_POST_SCRIPT_ARGS))$(sep))
+
+.PHONY: grant_sudo_perm
+grant_sudo_perm:
+ifeq ($(BR2_ROOTFS_SKELETON_DEBIAN),y)
+	@echo "*************************"
+	@$(TOPDIR)/utils/grant_sudo_perm.sh || exit 1
+endif
 
 .PHONY: source
 source: $(foreach p,$(PACKAGES),$(p)-all-source)

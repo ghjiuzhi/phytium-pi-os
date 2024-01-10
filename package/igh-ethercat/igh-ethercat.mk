@@ -18,12 +18,14 @@ IGH_ETHERCAT_CONF_OPTS = \
 	--enable-generic \
 	--enable-cadence \
 	--enable-rtdm \
+	--disable-rt-syslog \
 	--with-xenomai-dir=$(STAGING_DIR)/usr/xenomai
 else
 IGH_ETHERCAT_CONF_OPTS = \
 	--with-linux-dir=$(LINUX_DIR) \
 	--enable-generic \
-	--enable-cadence
+	--enable-cadence \
+	--disable-rt-syslog
 endif
 
 IGH_ETHERCAT_CONF_OPTS += $(if $(BR2_PACKAGE_IGH_ETHERCAT_8139TOO),--enable-8139too,--disable-8139too)
