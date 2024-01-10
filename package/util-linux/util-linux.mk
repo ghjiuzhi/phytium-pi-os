@@ -279,6 +279,13 @@ else
 UTIL_LINUX_CONF_OPTS += --without-libmagic
 endif
 
+# Only reinstall lscpu for custom skeleton
+ifeq ($(BR2_ROOTFS_SKELETON_CUSTOM),y)
+define UTIL_LINUX_INSTALL_TARGET_CMDS
+	$(INSTALL) -D -m 0755 $(@D)/lscpu $(TARGET_DIR)/usr/bin
+endef
+endif
+
 # Install PAM configuration files
 ifeq ($(BR2_PACKAGE_UTIL_LINUX_SU)$(BR2_PACKAGE_LINUX_PAM),yy)
 define UTIL_LINUX_INSTALL_PAMFILES
