@@ -188,7 +188,7 @@ LINUX_OVERRIDE_SRCDIR指定了一个本地的内核源码目录，这样就不�
 指定的内核源码目录。   
 这样开发人员首先在LINUX_OVERRIDE_SRCDIR指定的目录对内核进行修改，然后运行`make linux-rebuild`或者 `make linux-reconfigure`即可。
 该命令首先将LINUX_OVERRIDE_SRCDIR中的内核源码同步到`output/build/linux-custom`目录，然后进行配置、编译、安装。  
-如果想要编译、安装内核，并重新生成系统镜像，请运行`make linux-rebuild all`。  
+如果想要编译、安装内核，并重新生成系统镜像，请运行`make linux-rebuild phyuboot-rebuild all`。  
 
 # 在开发板上启动文件系统
 ## 在phytiumpi开发板上启动文件系统
@@ -196,12 +196,9 @@ LINUX_OVERRIDE_SRCDIR指定了一个本地的内核源码目录，这样就不�
 （1）将phytiumpi img 镜像（sdcard.img）写入sd卡：  
 `$ sudo dd if=xxx/phytium-pi-os/output/images/sdcard.img of=/dev/sdb bs=1M`  
 
-本项目还提供了将img镜像烧录进sd卡并进行md5值校验的脚本，确保烧录正确。该脚本需在顶层目录下执行，用法为以下其中之一：  
-`$ sudo ./board/phytium/dd_and_checkMD5.sh /dev/sdx desktop`   
-`$ sudo ./board/phytium/dd_and_checkMD5.sh /dev/sdx no_desktop`  
-其中，/dev/sdx表示sd卡对应的设备节点名称；  
-如果编译的是phytiumpi_desktop_defconfig，使用第一条命令；  
-如果编译的是phytiumpi_defconfig，使用第二条命令。  
+本项目还提供了将img镜像烧录进sd卡并进行md5值校验的脚本，确保烧录正确。该脚本需在顶层目录下执行，用法如下：  
+`$ sudo ./board/phytium/dd_and_checkMD5.sh /dev/sdx`   
+其中，/dev/sdx表示sd卡对应的设备节点名称。   
 （2）SD卡接到开发板，启动开发板电源，启动文件系统  
 （3）登陆开发板，执行lsblk 命令查看磁盘分区信息,SD 卡对应盘符为 /dev/mmcblk0.
   需要将根目录分区 /dev/mmcblk0p1 进行扩容:

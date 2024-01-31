@@ -1,18 +1,13 @@
 #!/bin/bash
 #  dd_and_checkMD5.sh - To dd sdcard.img into the disk and verify the MD5 valuses that
 #  ensure sdcard.img is correctly written into the disk.
-#  dd_and_checkMD5.sh is suitable for the phytiumpi file system compiled from Phytium-Pi-OS and phytium-linux-buildroot.
-#  phytium-linux-buildroot Repository address: https://gitlab.phytium.com.cn/embedded/linux/phytium-linux-buildroot.
-#  Phytium-Pi-OS Repository address: https://gitlab.phytium.com.cn/embedded/linux/phytiumpios.
+#  dd_and_checkMD5.sh is suitable for the phytiumpi file system compiled from Phytium-Pi-OS.
+#  Phytium-Pi-OS Repository address: https://gitee.com/phytium_embedded/phytium-pi-os.git.
 
 usage() {
-	echo "Usage: sudo ./board/phytium/dd_and_checkMD5.sh [Disk_name] [Type_of_file_system]"
+	echo "Usage: sudo ./board/phytium/dd_and_checkMD5.sh [Disk_name]"
 	echo "  Disk_name: the disk you want to dd to. Such as /dev/sdb"
-	echo "  Type_of_file_system:"
-	echo "		desktop: phytium_xxx_desktop_defconfig from phytium-linux-buildroot or Phytium-Pi-OS"		
-	echo "		no_desktop: phytium_defconfig from Phytium-Pi-OS"
-	echo "		busybox: phytium_defconfig from phytium-linux-buildroot" 
-	echo "  For examples: $0 /dev/sdb desktop"
+	echo "  For examples:sudo $0 /dev/sdb"
 }
 
 while true; do
@@ -31,11 +26,6 @@ check_args()
 {
 	if [[ ! $1 =~ ^/dev/sd[b-z]$ ]]; then
 		echo "Parameter 1 does not meet the requirements."
-		exit 1
-	fi
-
-	if [[ $2 != "desktop" && $2 != "no_desktop" && $2 != "busybox" ]]; then
-		echo "Parameter 2 does not meet the requirements."
 		exit 1
 	fi
 }
@@ -81,17 +71,11 @@ check_disk_device()
 }
 
 # The size of phytiumpi file system with or without a desktop may vary.
-if [ "$2" == "desktop" ]; then
-        count=15424
-elif [ "$2" == "no_desktop" ]; then
-        count=6208
-else
-	count=2112
-fi
+	count=15424
 
 main()
 {
-	check_args $1 $2 
+	check_args $1 
 	check_disk_device $1
 	echo "----------------------------$(date)-----------------------" >> dd.log
 	dd if=./output/images/sdcard.img of=$1 bs=1M count=$count >> dd.log 2>&1	
