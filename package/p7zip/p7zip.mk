@@ -31,4 +31,13 @@ define P7ZIP_INSTALL_TARGET_CMDS
 		$(TARGET_DIR)/usr/bin/$(P7ZIP_TARGET)
 endef
 
+define HOST_P7ZIP_BUILD_CMDS
+	$(BR2_MAKE1) -C $(@D) $(P7ZIP_TARGET)
+endef
+
+define HOST_P7ZIP_INSTALL_CMDS
+	$(INSTALL) -m 0755 -D $(@D)/bin/$(P7ZIP_TARGET) $(HOST_DIR)/bin/$(P7ZIP_TARGET)
+endef
+
 $(eval $(generic-package))
+$(eval $(host-generic-package))
