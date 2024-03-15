@@ -26,6 +26,7 @@ define  PHYTIUM_TOOLS_INSTALL_TARGET_CMDS
 	$(INSTALL) -m 644 -D $(@D)/systemd-hciattach.service $(TARGET_DIR)/lib/systemd/system/
 	$(INSTALL) -m 755 -D $(@D)/runtime_replace_bootloader.sh  $(TARGET_DIR)/usr/bin/
 	$(INSTALL) -m 444 -D $(@D)/rtw8821c_fw.bin $(TARGET_DIR)/lib/firmware/rtw88/
+	$(INSTALL) -m 755 -D $(@D)/rc.local $(TARGET_DIR)/etc/
 endef
 
 $(eval $(generic-package))
