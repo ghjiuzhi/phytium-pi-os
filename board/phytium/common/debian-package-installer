@@ -91,7 +91,6 @@ do_distrorfs_second_stage() {
     if [ $5 = 'phytiumpi' ]; then
                 echo 'defaults.pcm.!card phytiumpe220xi2'  >> /etc/asound.conf
                 echo 'defaults.ctl.!card phytiumpe220xi2'  >> /etc/asound.conf
-		echo 'default-sink = alsa_output.platform-sound.stereo-fallback' >> /etc/pulse/client.conf
     fi
 
     # clean cached packages

@@ -28,5 +28,4 @@ $PART_NUM
 p
 w
 EOF
-resize2fs "$ROOT_PART" &&
-printf "Please reboot\n"
+resize2fs "$ROOT_PART"
