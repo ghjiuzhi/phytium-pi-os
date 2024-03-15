@@ -5,9 +5,12 @@
 #  Phytium-Pi-OS Repository address: https://gitee.com/phytium_embedded/phytium-pi-os.git.
 
 usage() {
-	echo "Usage: sudo ./board/phytium/dd_and_checkMD5.sh [Disk_name]"
-	echo "  Disk_name: the disk you want to dd to. Such as /dev/sdb"
-	echo "  For examples:sudo $0 /dev/sdb"
+        echo "Usage: sudo ./board/phytium/dd_and_checkMD5.sh [Disk_name ] [Type_of_file_system ]"
+        echo "  Disk_name: the disk you want to dd to. Such as /dev/sdb"
+        echo "  Type_of_file_system:"
+        echo "          desktop: phytium_xxx_desktop_defconfig from phytium-linux-buildroot or Phytium-Pi-OS"
+        echo "          no_desktop: phytium_defconfig from Phytium-Pi-OS"
+        echo "  For examples: $0 /dev/sdb desktop"
 }
 
 while true; do
@@ -71,11 +74,15 @@ check_disk_device()
 }
 
 # The size of phytiumpi file system with or without a desktop may vary.
-	count=15424
+if [ "$2" == "desktop" ]; then
+        count=5184
+elif [ "$2" == "no_desktop" ]; then
+        count=2112
+fi
 
 main()
 {
-	check_args $1 
+	check_args $1 $2
 	check_disk_device $1
 	echo "----------------------------$(date)-----------------------" >> dd.log
 	dd if=./output/images/sdcard.img of=$1 bs=1M count=$count >> dd.log 2>&1	

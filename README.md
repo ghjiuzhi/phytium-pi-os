@@ -139,6 +139,22 @@ ethercat用户态的库、工具被安装到根文件系统：
 配置文件安装到/etc，其它内容分别被安装到/usr目录下的bin，include，lib，sbin，share。  
 关于ethercat的使用方法等更多信息，请参考`https://gitee.com/phytium_embedded/phytium-embedded-docs/tree/master/ethercat`  
 
+### 支持openamp
+本项目还支持编译openamp，编译OpenAMP裸跑二进制镜像请参考：`https://gitee.com/phytium_embedded/phytium-standalone-sdk`，编译OpenAMP FreeRTOS二进制镜像请参考：`https://gitee.com/phytium_embedded/phytium-free-rtos-sdk`    
+支持将openamp二进制镜像、用户空间测试程序安装到debian系统上，openamp只支持linux 4.19，linux 5.10内核。如果需要编译openamp请执行：  
+（1）使用phytiumpi_xxx_defconfig作为基础配置项，合并支持openamp的配置：  
+`./support/kconfig/merge_config.sh configs/phytiumpi_xxx_defconfig configs/openamp_xxx.config`   
+其中，`phytiumpi_xxx_defconfig`为`phytiumpi_defconfig`或`phytiumpi_desktop_defconfig`；  
+`openamp_xxx.config`为`openamp_standalone.config`或`openamp_free_rtos.config`。  
+（2）编译  
+`$ make`  
+（3）镜像的输出位置  
+生成的根文件系统、内核、sdcard.img 镜像位于output/images目录。  
+（4）文件的安装路径   
+将openamp二进制镜像、用户空间测试程序安装到根文件系统：  
+openamp_core0.elf安装到/lib/firmware,用户空间测试程序安装到/usr/bin。  
+关于openamp的使用方法等更多信息，请参考`https://gitee.com/phytium_embedded/phytium-embedded-docs/tree/master/open-amp`  
+
 ### 支持5G
 飞腾派适配了移远通信 RG200U-CN MINIPCIE 5G模块。使用默认配置文件phytiumpi_xxx_defconfig，编译的SD卡镜像不支持5G上网功能。如果需要使用
 RG200U-CN MINIPCIE 5G模块上网，需要重新编译生成SD卡镜像。  
@@ -196,15 +212,14 @@ LINUX_OVERRIDE_SRCDIR指定了一个本地的内核源码目录，这样就不�
 （1）将phytiumpi img 镜像（sdcard.img）写入sd卡：  
 `$ sudo dd if=xxx/phytium-pi-os/output/images/sdcard.img of=/dev/sdb bs=1M`  
 
-本项目还提供了将img镜像烧录进sd卡并进行md5值校验的脚本，确保烧录正确。该脚本需在顶层目录下执行，用法如下：  
-`$ sudo ./board/phytium/dd_and_checkMD5.sh /dev/sdx`   
-其中，/dev/sdx表示sd卡对应的设备节点名称。   
+本项目还提供了将img镜像烧录进sd卡并进行md5值校验的脚本，确保烧录正确。该脚本需在顶层目录下执行，用法为以下其中之一： 
+`$ sudo ./board/phytium/dd_and_checkMD5.sh /dev/sdx desktop` 
+`$ sudo ./board/phytium/dd_and_checkMD5.sh /dev/sdx no_desktop` 
+其中，/dev/sdx表示sd卡对应的设备节点名称； 
+如果编译的是phytiumpi_desktop_defconfig，使用第一条命令； 
+如果编译的是phytiumpi_defconfig，使用第二条命令。  
 （2）SD卡接到开发板，启动开发板电源，启动文件系统  
-（3）登陆开发板，执行lsblk 命令查看磁盘分区信息,SD 卡对应盘符为 /dev/mmcblk0.
-  需要将根目录分区 /dev/mmcblk0p1 进行扩容:
-  `$ source /usr/bin/resize.sh`
-  需重启生效  
-（4）开发板运行时，如果需要更换uboot、Image和dtb，本项目提供了对应脚本，用法如下：  
+（3）开发板运行时，如果需要更换uboot、Image和dtb，本项目提供了对应脚本，用法如下：  
 `$ sudo runtime_replace_bootloader.sh all`  
 `$ sudo runtime_replace_bootloader.sh uboot`  
 `$ sudo runtime_replace_bootloader.sh image`  

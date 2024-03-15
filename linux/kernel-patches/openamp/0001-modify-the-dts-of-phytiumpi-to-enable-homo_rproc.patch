@@ -1,0 +1,60 @@
+From f1d8c50668be3bff4bc2038477d75e67e4b0846d Mon Sep 17 00:00:00 2001
+From: lindongping <lindongping2027@phytium.com.cn>
+Date: Thu, 7 Mar 2024 15:06:48 +0800
+Subject: [PATCH] modify the dts of phytiumpi to enable homo_rproc
+
+---
+ arch/arm64/boot/dts/phytium/pe2204.dtsi       | 21 +++++++++++++++++++
+ .../boot/dts/phytium/phytiumpi_firefly.dts    |  4 ++++
+ 2 files changed, 25 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/phytium/pe2204.dtsi b/arch/arm64/boot/dts/phytium/pe2204.dtsi
+index 4d5d7b295..eeb3873de 100644
+--- a/arch/arm64/boot/dts/phytium/pe2204.dtsi
++++ b/arch/arm64/boot/dts/phytium/pe2204.dtsi
+@@ -16,6 +16,27 @@ aliases {
+ 		ethernet2 = &macb2;
+ 		ethernet3 = &macb3;
+ 	};
++
++	reserved-memory {
++		#address-cells = <0x2>;
++		#size-cells = <0x2>;
++		ranges;
++
++		rproc: rproc@b0100000 {
++			/*下面的保留物理地址可以根据机器实际指定地址范围 */
++			no-map;
++			reg = <0x0 0xb0100000 0x0 0x19900000>;
++		};
++	};
++
++	homo_rproc: homo_rproc@0 {
++		compatible = "homo,rproc";
++		remote-processor = <3>;
++		inter-processor-interrupt = <9>;
++		memory-region = <&rproc>;
++		firmware-name = "openamp_core0.elf";
++		status = "disabled";
++	};
+ };
+ 
+ &cpu {
+diff --git a/arch/arm64/boot/dts/phytium/phytiumpi_firefly.dts b/arch/arm64/boot/dts/phytium/phytiumpi_firefly.dts
+index 82ff32a36..a6f6e3dc7 100644
+--- a/arch/arm64/boot/dts/phytium/phytiumpi_firefly.dts
++++ b/arch/arm64/boot/dts/phytium/phytiumpi_firefly.dts
+@@ -311,6 +311,10 @@ &pmdk_dp {
+ 	status = "okay";
+ };
+ 
++&homo_rproc {
++        status = "okay";
++};
++
+ &rng0 {
+ 	status = "okay";
+ };
+-- 
+2.34.1
+
