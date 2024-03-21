@@ -39,7 +39,7 @@ deploy_kernel_headers_510 () {
 	cp .config $destdir/.config
 	find $destdir -name "*.o" -type f -exec rm -rf {} \;
 	cd $topdir
-	# cp -r board/phytium/common/linux-5.10/scripts $destdir
+	cp -r board/phytium/common/linux-5.10/scripts $destdir
 
 	rm -rf $srctree
 	rm -rf $objtree
@@ -75,7 +75,7 @@ deploy_kernel_headers_419 () {
 	(cd $srctree; cp --parents tools/include/tools/le_byteshift.h $destdir)
 	find $destdir -name "*.o" -type f -exec rm -rf {} \;
 	cd $topdir
-	# cp -r board/phytium/common/linux-4.19/scripts $destdir
+	cp -r board/phytium/common/linux-4.19/scripts $destdir
 	rm -rf "$objtree/debian"
 
 	rm -rf $srctree
