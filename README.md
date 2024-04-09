@@ -26,7 +26,6 @@ Buildroot被设计为在x86 Linux系统上运行，结合其他因素，本仓�
 – unzip
 – rsync
 – file (must be in /usr/bin/file)
-– device-tree-compiler
 – bc
 • Source fetching tools:
 – wget
