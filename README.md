@@ -26,7 +26,6 @@ Buildroot被设计为在x86 Linux系统上运行，结合其他因素，本仓�
 – unzip
 – rsync
 – file (must be in /usr/bin/file)
-– device-tree-compiler
 – bc
 • Source fetching tools:
 – wget
@@ -171,6 +170,7 @@ RG200U-CN MINIPCIE 5G模块上网，需要重新编译生成SD卡镜像。
 删除所有编译结果，包括output目录下的所有内容。当编译完一个文件系统后，编译另一个文件系统前，需要执行此命令。  
 （2）`$ make distclean`  
 重置源码根目录，删除所有编译结果、下载目录以及配置。  
+注：make distclean命令会删除下载目录(dl目录)下的所有源码压缩包。将下载目录提前备份，二次编译时，可以大大减少编译所需时间。  
 
 ## 树外构建
 默认情况下，编译生成的所有内容都存储在output目录，然而，树外构建允许使用除output以外的其他输出目录。使用树外构建时，全局配置文件.config和临时文件也存储在输出目录中。这意味着使用相同的源码树，只要使用不同的输出目录，就可以并行运行多个构建。  
@@ -192,16 +192,15 @@ RG200U-CN MINIPCIE 5G模块上网，需要重新编译生成SD卡镜像。
 
 ## 修改内核进行编译  
 默认的内核源码目录是`output/build/linux-<version>`，如果在该目录对内核进行了修改（例如修改内核配置或源码），
-当运行`make clean`后该目录会被删除，所以在该目录中直接修改内核是不合适的。  
+当运行`make clean`后该目录会被删除，修改也随之被删除，所以在该目录中直接修改内核是不合适的。  
 因此，对于这种情况提供了一种机制：`<PKG>_OVERRIDE_SRCDIR`机制。  
-操作方法是，创建一个叫做local.mk的文件，其内容是：
+操作方法是，创建一个叫做local.mk的文件，local.mk的内容可以是：
 ```
-$ cat local.mk 
-LINUX_OVERRIDE_SRCDIR = /home/xxx/linux-kernel
+LINUX_OVERRIDE_SRCDIR = /home/xxx/linux-kernel/linux-xxx
 ```
-将local.mk文件和.config文件放在同一目录下，对于树内构建是源码根目录，对于树外构建是树外构建的输出目录。  
+将local.mk文件和.config文件放在同一目录下。这个目录对于树内构建是源码根目录，对于树外构建是树外构建的输出目录。  
 LINUX_OVERRIDE_SRCDIR指定了一个本地的内核源码目录，这样就不会去下载、解压、打补丁内核源码了，而是使用LINUX_OVERRIDE_SRCDIR
-指定的内核源码目录。   
+指定的内核源码目录。需要注意内核源码实际存放的目录要与LINUX_OVERRIDE_SRCDIR的值相对应。  
 这样开发人员首先在LINUX_OVERRIDE_SRCDIR指定的目录对内核进行修改，然后运行`make linux-rebuild`或者 `make linux-reconfigure`即可。
 该命令首先将LINUX_OVERRIDE_SRCDIR中的内核源码同步到`output/build/linux-custom`目录，然后进行配置、编译、安装。  
 如果想要编译、安装内核，并重新生成系统镜像，请运行`make linux-rebuild phyuboot-rebuild all`。  
@@ -210,16 +209,15 @@ LINUX_OVERRIDE_SRCDIR指定了一个本地的内核源码目录，这样就不�
 ## 在phytiumpi开发板上启动文件系统
 ### 使用U-Boot启动文件系统（使用phytiumpi img 镜像）
 （1）将phytiumpi img 镜像（sdcard.img）写入sd卡：  
-`$ sudo dd if=xxx/phytium-pi-os/output/images/sdcard.img of=/dev/sdb bs=1M`  
+`$ sudo dd if=xxx/phytium-pi-os/output/images/sdcard.img of=/dev/sdb bs=1M status=progress`  
 
-本项目还提供了将img镜像烧录进sd卡并进行md5值校验的脚本，确保烧录正确。该脚本需在顶层目录下执行，用法为以下其中之一： 
-`$ sudo ./board/phytium/dd_and_checkMD5.sh /dev/sdx desktop` 
-`$ sudo ./board/phytium/dd_and_checkMD5.sh /dev/sdx no_desktop` 
-其中，/dev/sdx表示sd卡对应的设备节点名称； 
-如果编译的是phytiumpi_desktop_defconfig，使用第一条命令； 
-如果编译的是phytiumpi_defconfig，使用第二条命令。  
+本项目还提供了将img镜像烧录进sd卡并进行md5值校验的脚本，确保烧录正确。该脚本需在顶层目录下执行，用法为以下其中之一：  
+`$ sudo ./board/phytium/dd_and_checkMD5.sh /dev/sdx desktop`  
+`$ sudo ./board/phytium/dd_and_checkMD5.sh /dev/sdx no_desktop`  
+其中，/dev/sdx表示sd卡对应的设备节点名称；  
+如果编译的是phytiumpi_desktop_defconfig，使用第一条命令；如果编译的是phytiumpi_defconfig，使用第二条命令。  
 （2）SD卡接到开发板，启动开发板电源，启动文件系统  
-（3）开发板运行时，如果需要更换uboot、Image和dtb，本项目提供了对应脚本，用法如下：  
+（3）开发板运行时，如果需要更换uboot、Image和dtb，可以在飞腾派上执行对应脚本，用法如下：  
 `$ sudo runtime_replace_bootloader.sh all`  
 `$ sudo runtime_replace_bootloader.sh uboot`  
 `$ sudo runtime_replace_bootloader.sh image`  
