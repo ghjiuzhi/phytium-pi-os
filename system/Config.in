@@ -49,12 +49,12 @@ choice
 config BR2_ROOTFS_SKELETON_DEBIAN_BOOKWORM
         bool "Debian 12"
         help
-          Debian 12 LTS (Bookworm)
+          Debian 12 (Bookworm)
 
 config BR2_ROOTFS_SKELETON_DEBIAN_BULLSEYE
         bool "Debian 11"
         help
-          Debian 11 LTS (Bullseye)
+          Debian 11 (Bullseye)
 
 endchoice
 
