@@ -78,6 +78,7 @@ config BR2_TARGET_GENERIC_HOSTNAME
 
 config BR2_ROOTFS_LINUX_HEADERS
         bool "custom kernel headers"
+	select BR2_PACKAGE_KERNEL_HEADERS
         help
           Custom kernel headers for Debian.
 
