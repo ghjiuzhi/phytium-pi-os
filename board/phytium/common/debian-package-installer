@@ -33,9 +33,6 @@ do_distrorfs_second_stage() {
 
     # set default hostname
     echo localhost > /etc/hostname
-    echo "Asia/Shanghai" > /etc/timezone
-    rm /etc/localtime
-    dpkg-reconfigure -f noninteractive tzdata
 
     # set apt sources list to install additional packages
     asl=/etc/apt/sources.list
@@ -54,6 +51,8 @@ do_distrorfs_second_stage() {
     DEBIAN_FRONTEND=noninteractive DEBCONF_NONINTERACTIVE_SEEN=true LC_ALL=C LANGUAGE=C LANG=C \
     apt-get -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" upgrade || exit 1
     echo upgraded
+
+    export LC_ALL=C LANGUAGE=C LANG=C
 
     echo installing base packages: $pkglist
     for pkg in $additional_base_packages_list; do
@@ -87,6 +86,11 @@ do_distrorfs_second_stage() {
 	echo remove  packages.
 	DEBIAN_FRONTEND=noninteractive apt-get -y  remove  --purge parole || exit 1
     fi
+    
+    # set timezone
+    echo "Asia/Shanghai" > /etc/timezone
+    rm /etc/localtime
+    dpkg-reconfigure -f noninteractive tzdata
 
     if [ $5 = 'phytiumpi' ]; then
                 echo 'defaults.pcm.!card phytiumpe220xi2'  >> /etc/asound.conf
