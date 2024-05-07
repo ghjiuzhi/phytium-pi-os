@@ -72,13 +72,12 @@ do_distrorfs_first_stage() {
 
     if [ ! -d $RFSDIR/debootstrap ]; then
         echo "testdeboot"
-	export LANG=zh_CN.UTF-8
+	export LANG=en_US.UTF-8
 	sudo debootstrap --keyring=board/phytium/common/debian-archive-bullseye-stable.gpg --arch=$1 --foreign bullseye $RFSDIR  https://mirrors.tuna.tsinghua.edu.cn/debian/
 
 	[ $1 != amd64 -a ! -f $RFSDIR/usr/bin/qemu-${tgtarch}-static ] && sudo cp $(which qemu-${tgtarch}-static) $RFSDIR/usr/bin
 	echo "installing for second-stage ..."
-	export LC_ALL="zh_CN.UTF-8" && export LANGUAGE="zh_CN:zh" && export LANG="zh_CN.UTF-8"
-	#DEBIAN_FRONTEND=noninteractive DEBCONF_NONINTERACTIVE_SEEN=true LC_ALL=zh_CN.UTF-8 LANGUAGE=zh_CN:zh LANG=zh_CN.UTF-8 \
+	DEBIAN_FRONTEND=noninteractive DEBCONF_NONINTERACTIVE_SEEN=true LC_ALL=C LANGUAGE=C LANG=C \
 	sudo chroot $RFSDIR /debootstrap/debootstrap  --variant=minbase --second-stage
 	if [ "x$?" != "x0" ]; then
 		do_recover_from_error "debootstrap failed in second-stage"
