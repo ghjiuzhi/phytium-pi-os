@@ -4,7 +4,7 @@ main()
 {
 	# $1 - the current rootfs directory, skeleton-custom or target
 	if grep -Eq "^BR2_PACKAGE_ROOTFS_CHOWN=y$" ${BR2_CONFIG}; then
-		sudo chroot ${1} systemctl enable systemd-rootfs-chown.service
+		ln -sf /lib/systemd/system/systemd-rootfs-chown.service $1/etc/systemd/system/multi-user.target.wants/systemd-rootfs-chown.service
 	fi
 
 	if grep -Eq "^BR2_PACKAGE_PHYTIUM_OPTEE=y$" ${BR2_CONFIG}; then
