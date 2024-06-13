@@ -38,10 +38,10 @@ do_distrorfs_second_stage() {
     asl=/etc/apt/sources.list
     rm -f $asl
     cat <<-EOF > $asl
-	deb http://mirrors.tuna.tsinghua.edu.cn/debian/ $2 main contrib non-free
-	deb http://mirrors.tuna.tsinghua.edu.cn/debian/ $2-updates main contrib non-free
-	deb http://mirrors.tuna.tsinghua.edu.cn/debian/ $2-backports main contrib non-free
-	deb http://mirrors.tuna.tsinghua.edu.cn/debian-security $2-security main contrib non-free
+	deb http://mirrors.tuna.tsinghua.edu.cn/debian/ $2 main contrib non-free non-free-firmware
+	deb http://mirrors.tuna.tsinghua.edu.cn/debian/ $2-updates main contrib non-free non-free-firmware
+	deb http://mirrors.tuna.tsinghua.edu.cn/debian/ $2-backports main contrib non-free non-free-firmware
+	deb http://mirrors.tuna.tsinghua.edu.cn/debian-security $2-security main contrib non-free non-free-firmware
 	EOF
     chmod +777 /tmp
     apt update
@@ -118,8 +118,6 @@ do_distrorfs_second_stage() {
     [ -d /var/lib/sddm ] && chown -R sddm:sddm /var/lib/sddm
     
     systemctl disable ModemManager.service
-    systemctl disable cups-browsed.service
-    systemctl disable cups.service
     systemctl disable udisks2.service
     systemctl disable NetworkManager-wait-online.service
     systemctl disable dphys-swapfile.service
