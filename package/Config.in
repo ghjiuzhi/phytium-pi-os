@@ -465,8 +465,6 @@ menu "Firmware"
 	source "package/wilc-firmware/Config.in"
 	source "package/wilink-bt-firmware/Config.in"
 	source "package/zd1211-firmware/Config.in"
-	source "package/xorg-rogue-umlibs/Config.in"
-        source "package/vpu-lib/Config.in"
         source "package/phyuboot/Config.in"
         source "package/phytium-tools/Config.in"
 endmenu
