@@ -587,7 +587,7 @@ prepare: $(BUILD_DIR)/buildroot-config/auto.conf
 		$(EXTRA_ENV) $(s) $(TARGET_DIR) $(call qstrip,$(BR2_ROOTFS_POST_SCRIPT_ARGS))$(sep))
 
 .PHONY: world
-world: target-post-image
+world: grant_sudo_perm target-post-image
 
 .PHONY: prepare-sdk
 prepare-sdk: world
@@ -725,6 +725,7 @@ target-finalize: $(PACKAGES) $(TARGET_DIR) host-finalize
 	@$(call MESSAGE,"Finalizing target directory")
 	$(call per-package-rsync,$(sort $(PACKAGES)),target,$(TARGET_DIR),copy)
 	$(foreach hook,$(TARGET_FINALIZE_HOOKS),$($(hook))$(sep))
+ifeq ($(BR2_ROOTFS_SKELETON_DEFAULT),y)
 	rm -rf $(TARGET_DIR)/usr/include $(TARGET_DIR)/usr/share/aclocal \
 		$(TARGET_DIR)/usr/lib/pkgconfig $(TARGET_DIR)/usr/share/pkgconfig \
 		$(TARGET_DIR)/usr/lib/cmake $(TARGET_DIR)/usr/share/cmake \
@@ -766,6 +767,7 @@ endif
 		echo "PRETTY_NAME=\"Buildroot $(BR2_VERSION)\"" \
 	) >  $(TARGET_DIR)/usr/lib/os-release
 	ln -sf ../usr/lib/os-release $(TARGET_DIR)/etc
+endif # BR2_ROOTFS_SKELETON_DEFAULT
 
 	@$(call MESSAGE,"Sanitizing RPATH in target tree")
 	PARALLEL_JOBS=$(PARALLEL_JOBS) \
@@ -820,6 +822,13 @@ target-post-image: $(TARGETS_ROOTFS) target-finalize staging-finalize
 	@$(foreach s, $(call qstrip,$(BR2_ROOTFS_POST_IMAGE_SCRIPT)), \
 		$(call MESSAGE,"Executing post-image script $(s)"); \
 		$(EXTRA_ENV) $(s) $(BINARIES_DIR) $(call qstrip,$(BR2_ROOTFS_POST_SCRIPT_ARGS))$(sep))
+
+.PHONY: grant_sudo_perm
+grant_sudo_perm:
+ifeq ($(BR2_ROOTFS_SKELETON_DEBIAN),y)
+	@echo "*************************"
+	@$(TOPDIR)/utils/grant_sudo_perm.sh || exit 1
+endif
 
 .PHONY: source
 source: $(foreach p,$(PACKAGES),$(p)-all-source)

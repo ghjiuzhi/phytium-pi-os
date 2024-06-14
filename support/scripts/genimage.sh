@@ -46,3 +46,9 @@ genimage \
 	--inputpath "${BINARIES_DIR}"  \
 	--outputpath "${BINARIES_DIR}" \
 	--config "${GENIMAGE_CFG}"
+
+
+if [ -e ${BINARIES_DIR}/sdcard.img ]; then
+    7zr a ${BINARIES_DIR}/sdcard.img.7z ${BINARIES_DIR}/sdcard.img
+fi
+

@@ -253,6 +253,10 @@ menu "Filesystem and flash utilities"
 	source "package/xfsprogs/Config.in"
 	source "package/zerofree/Config.in"
 	source "package/zfs/Config.in"
+	source "package/kernel-headers/Config.in"
+	source "package/rootfs-chown/Config.in"
+	source "package/phytium-tools/Config.in"
+	source "package/kernel-headers/Config.in"
 endmenu
 
 menu "Fonts, cursors, icons, sounds and themes"
@@ -461,6 +465,8 @@ menu "Firmware"
 	source "package/wilc-firmware/Config.in"
 	source "package/wilink-bt-firmware/Config.in"
 	source "package/zd1211-firmware/Config.in"
+        source "package/phyuboot/Config.in"
+        source "package/phytium-tools/Config.in"
 endmenu
 	source "package/18xx-ti-utils/Config.in"
 	source "package/a10disp/Config.in"
@@ -2659,6 +2665,7 @@ menu "Security"
 	source "package/semodule-utils/Config.in"
 	source "package/setools/Config.in"
 	source "package/urandom-scripts/Config.in"
+	source "package/phytium-optee/Config.in"
 endmenu
 
 menu "Shell and utilities"

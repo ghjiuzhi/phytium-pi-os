@@ -26,6 +26,77 @@ endchoice
 
 if BR2_ROOTFS_SKELETON_CUSTOM
 
+choice
+	prompt "Choose Ubuntu or Debian"
+	default BR2_ROOTFS_SKELETON_UBUNTU
+
+config BR2_ROOTFS_SKELETON_UBUNTU
+        bool "custom target skeleton is ubuntu"
+        help
+          Custom target skeleton is ubuntu.
+
+config BR2_ROOTFS_SKELETON_DEBIAN
+        bool "custom target skeleton is debian"
+        help
+          Custom target skeleton is debian.
+
+if BR2_ROOTFS_SKELETON_DEBIAN
+
+choice
+        prompt "Choose Debian version"
+        default BR2_ROOTFS_SKELETON_DEBIAN_BOOKWORM
+
+config BR2_ROOTFS_SKELETON_DEBIAN_BOOKWORM
+        bool "Debian 12"
+        help
+          Debian 12 (Bookworm)
+
+config BR2_ROOTFS_SKELETON_DEBIAN_BULLSEYE
+        bool "Debian 11"
+        help
+          Debian 11 (Bullseye)
+
+endchoice
+
+endif
+
+endchoice
+
+config BR2_PACKAGE_ROOTFS_DESKTOP
+	bool "Debian desktop"
+	help
+          Debian desktop.
+
+config BR2_TARGET_GENERIC_HOSTNAME
+        string "System hostname"
+        default "buildroot"
+        help
+          Select system hostname to be stored in /etc/hostname.
+
+          Leave empty to not create /etc/hostname, or to keep the
+          one from a custom skeleton.
+
+config BR2_ROOTFS_LINUX_HEADERS
+        bool "custom kernel headers"
+	select BR2_PACKAGE_KERNEL_HEADERS
+        help
+          Custom kernel headers for Debian.
+
+config BR2_ROOTFS_POST_CUSTOM_SKELETON_SCRIPT
+        string "Custom scripts to run before using custom skeleton"
+        default ""
+        help
+          Specify a space-separated list of scripts to be run after the download
+          and unzip has finished and before Buildroot starts using the custom skeleton.
+
+          This gives users the opportunity to do board/skeleton specific configuration,
+          add-ons and the like, so the generated files can be used directly
+          without further processing.
+
+          These scripts are called with the build directory name
+          as first argument. Make sure the exit code of those scripts are 0, otherwise
+          make will stop after calling them.
+
 config BR2_ROOTFS_SKELETON_CUSTOM_PATH
 	string "custom target skeleton path"
 	help
