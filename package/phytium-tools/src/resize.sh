@@ -1,5 +1,9 @@
 #!/bin/sh
 
+# Phytium phytiumpi resize script
+#
+# Copyright (c) 2023-2024 Phytium Technology Co., Ltd.
+
 ROOT_PART="$(findmnt / -o source -n)"
   ROOT_DEV="/dev/$(lsblk -no pkname "$ROOT_PART")"
 

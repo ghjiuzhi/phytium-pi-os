@@ -1,4 +1,9 @@
 #!/bin/bash
+
+# Phytium phytiumpi burning script
+#
+# Copyright (c) 2023-2024 Phytium Technology Co., Ltd.
+
 #  dd_and_checkMD5.sh - To dd sdcard.img into the disk and verify the MD5 valuses that
 #  ensure sdcard.img is correctly written into the disk.
 #  dd_and_checkMD5.sh is suitable for the phytiumpi file system compiled from Phytium-Pi-OS.
