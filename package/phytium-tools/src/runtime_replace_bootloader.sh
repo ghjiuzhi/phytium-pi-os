@@ -1,4 +1,9 @@
 #!/bin/bash
+
+# Phytium phytiumpi replace bootloader at runtime script
+#
+# Copyright (c) 2023-2024 Phytium Technology Co., Ltd.
+
 #  runtime_replace_bootloader.sh - Providing the method for performing runtime replacement of the bootloader for phytiumpi.
 
 usage()
