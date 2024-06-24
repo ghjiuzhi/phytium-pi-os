@@ -82,7 +82,11 @@ do_distrorfs_second_stage() {
 	echo 'root'  >> /etc/deniedusers
 	chmod 600 /etc/deniedusers
 	echo 'auth    required    pam_listfile.so onerr=succeed  item=user  sense=deny file=/etc/deniedusers'  >> /etc/pam.d/lightdm
-        
+       
+	# set the name of the sound output devices
+	echo 'update-sink-proplist 1 device.description=Headphone'  >> /etc/pulse/default.pa
+	echo 'update-sink-proplist 0 device.description=HDMI'  >> /etc/pulse/default.pa
+	
 	echo remove  packages.
 	DEBIAN_FRONTEND=noninteractive apt-get -y  remove  --purge parole || exit 1
     fi
