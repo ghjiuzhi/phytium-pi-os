@@ -88,6 +88,8 @@ do_distrorfs_second_stage() {
 	# set the name of the sound output devices
 	echo 'update-sink-proplist 1 device.description=Headphone'  >> /etc/pulse/default.pa
 	echo 'update-sink-proplist 0 device.description=HDMI'  >> /etc/pulse/default.pa
+	echo 'set-default-sink 1'  >> /etc/pulse/default.pa
+	echo 'load-module module-switch-on-connect'  >> /etc/pulse/default.pa
 	
 	echo remove  packages.
 	DEBIAN_FRONTEND=noninteractive apt-get -y  remove  --purge parole || exit 1

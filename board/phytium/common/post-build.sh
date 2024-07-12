@@ -22,6 +22,10 @@ main()
                 sudo chown -R $USER:$GROUPS $1/var/cache/ldconfig/aux-cache
         fi
 
+	# alsa UCM
+	ln -sf ../../Phytium/es8336/es8336.conf $1/usr/share/alsa/ucm2/conf.d/simple-card/phytium,pe220x-i2s-audio.conf
+	ln -sf ../../Phytium/PMDK-I2S/PMDK-I2S.conf $1/usr/share/alsa/ucm2/conf.d/PMDK-I2S/PMDK-I2S.conf
+
         exit $?
 }
 
