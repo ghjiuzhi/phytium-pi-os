@@ -256,6 +256,7 @@ menu "Filesystem and flash utilities"
 	source "package/kernel-headers/Config.in"
 	source "package/rootfs-chown/Config.in"
 	source "package/phytium-tools/Config.in"
+	source "package/phytium-desktop-tools/Config.in"
 	source "package/kernel-headers/Config.in"
 endmenu
 
