@@ -55,13 +55,13 @@ BR2_TARGET_GENERIC_GETTY_PORT="ttyAMA0"
 
 # required tools to create the microSD image
 BR2_PACKAGE_HOST_GENIMAGE=y
-BR2_PACKAGE_ROOTFS_CHOWN=y
 
 # Phytium_tools
 BR2_PACKAGE_PHYTIUM_TOOLS=y
 BR2_PACKAGE_PHYTIUM_DESKTOP_TOOLS=y
 
 BR2_PACKAGE_ROOTFS_DESKTOP=y
+BR2_ROOTFS_DEVICE_TABLE="system/device_table.txt board/phytium/common/desktop_device_table.txt"
 BR2_PACKAGE_BUSYBOX=n
 
 # Vpu-lib

@@ -127,11 +127,7 @@ do_distrorfs_second_stage() {
     elif [ $1 = armhf ]; then
 	sysarch=arm-linux-gnueabihf
     fi
-
-
-    [ -f /usr/bin/sudo -a ! -u /usr/bin/sudo ] && chmod +s /usr/bin/sudo
-    [ -d /var/cache/man ] && chown -R man:root /var/cache/man
-    [ -d /var/lib/sddm ] && chown -R sddm:sddm /var/lib/sddm
+    
     
     systemctl disable ModemManager.service
     systemctl disable cups-browsed.service
