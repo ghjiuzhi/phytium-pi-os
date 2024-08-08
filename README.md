@@ -1,11 +1,11 @@
 # Phytium Pi OS
-飞腾派OS（Phytium Pi OS）是运行在飞腾派开发板上的深度定制的Linux系统（基于Debian11）。它针对飞腾派开发板的硬件定制了内核配置，不同的软件包，可以更好的适应不同的场景。
+飞腾派OS（Phytium Pi OS）是运行在飞腾派开发板上的深度定制的Linux系统（基于Debian11）。它针对飞腾派开发板的硬件定制了内核配置，不同的软件包，可以更好的适应不同的场景。  
 它可以烧录在SD卡中，作为飞腾派开发板的启动系统。  
 飞腾派OS由Buildroot生成，获取更多Buildroot的信息，可参考用户手册docs/manual/manual.pdf。
 
 # 开发环境
 ## 系统要求
-Buildroot被设计为在x86 Linux系统上运行，结合其他因素，本仓库只支持在ubuntu20.04、ubuntu22.04、debian11这三种x86系统上进行开发，不支持其他系统。
+Buildroot被设计为在x86 Linux系统上运行，结合其他因素，本仓库只支持在ubuntu20.04、ubuntu22.04、debian11这三种x86系统上进行开发，不支持其他系统。  
 首先，Buildroot需要主机系统上安装如下Linux程序，请检查是否已安装：
 ```
 • Build tools:
@@ -67,11 +67,11 @@ phytiumpi_desktop_defconfig
 生成的根文件系统、内核、sdcard.img 镜像位于output/images目录。 
 
 #### phytiumpi img 镜像
-支持编译phytiumpi img 镜像（sdcard.img），生成的phytiumpi img 镜像位于output/images目录。sdcard.img 镜像包含了根文件系统、内核、设备树。
+支持编译phytiumpi img 镜像（sdcard.img），生成的phytiumpi img 镜像位于output/images目录。sdcard.img 镜像包含了根文件系统、内核、设备树。  
 使用sdcard.img 镜像安装系统，不需要将存储设备手动分区再拷贝文件，只需要将sdcard.img文件写入存储设备即可。  
 
 ### 更换文件系统的linux内核版本
-defconfig中的内核版本默认是linux 5.10。我们支持在编译文件系统时将内核版本更换为linux 4.19，linux 4.19 rt，linux 5.10 rt。
+defconfig中的内核版本默认是linux 5.10。我们支持在编译文件系统时将内核版本更换为linux 4.19，linux 4.19 rt，linux 5.10 rt。  
 关于phytiumpi linux内核的信息请参考：`https://gitee.com/phytium_embedded/phytium-linux-kernel`  
 更换内核版本的操作步骤为：  
 （1）使用phytiumpi_xxx_defconfig作为基础配置项，合并支持其他内核版本的配置：  
@@ -89,7 +89,7 @@ configs/phytiumpi_linux_5.10_rt.config
 生成的根文件系统、内核、sdcard.img 镜像位于output/images目录。
 
 ### 支持Phytium-optee
-本项目还支持编译Phytium-optee，关于Phytium-optee的信息请参考：`https://gitee.com/phytium_embedded/phytium-optee`
+本项目还支持编译Phytium-optee，关于Phytium-optee的信息请参考：`https://gitee.com/phytium_embedded/phytium-optee`  
 defconfig默认不编译Phytium-optee，如果需要编译Phytium-optee请执行：  
 （1）使用phytiumpi_xxx_defconfig作为基础配置项，合并支持optee的配置：  
 `$ ./support/kconfig/merge_config.sh configs/phytiumpi_xxx_defconfig configs/phytiumpi_optee.config`  
@@ -201,7 +201,7 @@ LINUX_OVERRIDE_SRCDIR = /home/xxx/linux-kernel/linux-xxx
 将local.mk文件和.config文件放在同一目录下。这个目录对于树内构建是源码根目录，对于树外构建是树外构建的输出目录。  
 LINUX_OVERRIDE_SRCDIR指定了一个本地的内核源码目录，这样就不会去下载、解压、打补丁内核源码了，而是使用LINUX_OVERRIDE_SRCDIR
 指定的内核源码目录。需要注意内核源码实际存放的目录要与LINUX_OVERRIDE_SRCDIR的值相对应。  
-这样开发人员首先在LINUX_OVERRIDE_SRCDIR指定的目录对内核进行修改，然后运行`make linux-rebuild`或者 `make linux-reconfigure`即可。
+这样开发人员首先在LINUX_OVERRIDE_SRCDIR指定的目录对内核进行修改，然后运行`make linux-rebuild`或者 `make linux-reconfigure`即可。  
 该命令首先将LINUX_OVERRIDE_SRCDIR中的内核源码同步到`output/build/linux-custom`目录，然后进行配置、编译、安装。  
 如果想要编译、安装内核，并重新生成系统镜像，请运行`make linux-rebuild phyuboot-rebuild all`。  
 
@@ -262,7 +262,7 @@ modules
 `source "package/<pkg>/Config.in"`  
 （2）`<pkg>.mk`文件看起来不像普通的Makefile文件，而是一连串的变量定义，而且必须以大写的包名作为变量的前缀。最后以调用软件包的基础结构（package
 infrastructure）结束。变量告诉软件包的基础结构要做什么。  
-对于使用手写Makefile来编译的软件源码，在`<pkg>.mk`中调用generic-package基础结构。generic-package基础结构实现了包的下载、提取、打补丁。
+对于使用手写Makefile来编译的软件源码，在`<pkg>.mk`中调用generic-package基础结构。generic-package基础结构实现了包的下载、提取、打补丁。  
 而配置、编译和安装由`<pkg>.mk`文件描述。`<pkg>.mk`文件中可以设置的变量及其含义，请参考用户手册docs/manual/manual.pdf。  
 ## 编译软件包 
 （1）单独编译软件包
