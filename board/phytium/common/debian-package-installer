@@ -91,6 +91,10 @@ do_distrorfs_second_stage() {
 	echo 'set-default-sink 1'  >> /etc/pulse/default.pa
 	echo 'load-module module-switch-on-connect'  >> /etc/pulse/default.pa
 	
+	# set the configuration of vim 
+	echo 'set mouse-=a'  >> /home/user/.vimrc
+	echo 'syntax on'  >> /home/user/.vimrc
+
 	echo remove  packages.
 	DEBIAN_FRONTEND=noninteractive apt-get -y  remove  --purge parole || exit 1
     fi
@@ -102,6 +106,12 @@ do_distrorfs_second_stage() {
 
     # set kernel loglevel
     sed -i 's/#kernel.printk = 3 4 1 3/kernel.printk = 4 4 1 7/' /etc/sysctl.d/99-sysctl.conf
+
+    # disable net renamed
+    sed -i '/NAME=="", ENV{ID_NET_NAME}!="", NAME="$env{ID_NET_NAME}"/s/^/#/' /lib/udev/rules.d/80-net-setup-link.rules
+
+    # enable ping for user
+    echo 'net.ipv4.ping_group_range=1000 1000' | tee -a /etc/sysctl.d/10-custom-ping-group.conf
 
     if [ $5 = 'phytiumpi' ]; then
                 echo 'defaults.pcm.!card phytiumpe220xi2'  >> /etc/asound.conf
@@ -117,11 +127,7 @@ do_distrorfs_second_stage() {
     elif [ $1 = armhf ]; then
 	sysarch=arm-linux-gnueabihf
     fi
-
-
-    [ -f /usr/bin/sudo -a ! -u /usr/bin/sudo ] && chmod +s /usr/bin/sudo
-    [ -d /var/cache/man ] && chown -R man:root /var/cache/man
-    [ -d /var/lib/sddm ] && chown -R sddm:sddm /var/lib/sddm
+    
     
     systemctl disable ModemManager.service
     systemctl disable cups-browsed.service
