@@ -102,10 +102,6 @@ main()
 		fi
 	fi
 
-	if grep -Eq "^BR2_PACKAGE_ROOTFS_CHOWN=y$" ${BR2_CONFIG}; then
-		sudo chroot ${1} systemctl enable systemd-rootfs-chown.service
-	fi
-
 	if grep -Eq "^BR2_PACKAGE_PHYTIUM_OPTEE=y$" ${BR2_CONFIG}; then
 		# add tee-supplicant systemd service
 		cp -dpf package/phytium-optee/phytium-tee-supplicant.service $1/lib/systemd/system/phytium-tee-supplicant.service

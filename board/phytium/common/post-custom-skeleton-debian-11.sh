@@ -134,7 +134,7 @@ setup_distribution_info () {
         echo DISTRIB_ID=Phytium > $tgtfile
         echo DISTRIB_RELEASE=1.0 >> $tgtfile
         echo DISTRIB_CODENAME=1.0 >> $tgtfile
-        echo DISTRIB_DESCRIPTION="Phytium Pi OS" >> $tgtfile
+        echo 'DISTRIB_DESCRIPTION="Phytium Pi OS V1.5"' >> $tgtfile
 
         tgtfile=$RFSDIR/etc/update-motd.d/00-header
         echo '#!/bin/sh' > $tgtfile
@@ -144,18 +144,22 @@ setup_distribution_info () {
         tgtfile=$RFSDIR/etc/update-motd.d/10-help-text
         echo '#!/bin/sh' > $tgtfile
         echo 'printf "\n"' >> $tgtfile
-        echo 'printf " * Support:        https://www.phytium.com.cn\n"' >> $tgtfile
+	echo 'printf " * Support:        https://gitee.com/phytium_embedded/phytium-pi-os\n"' >> $tgtfile
 
         tgtfile=$RFSDIR/usr/lib/os-release
         echo NAME=\"$distroname\" > $tgtfile
         echo VERSION=${DISTROTYPE}-$distroversion >> $tgtfile
-        echo ID=Phytium >> $tgtfile
+        echo ID=debian >> $tgtfile
         echo VERSION_ID=$distroversion >> $tgtfile
 	echo PRETTY_NAME=\" Phytium Pi\" >> $tgtfile
 	echo VERSION_CODENAME=$distro >> $tgtfile
 
-        rm -f $RFSDIR/etc/default/motd-news
-        rm -f $RFSDIR/etc/update-motd.d/50-motd-news
+	chmod +x $RFSDIR/etc/update-motd.d/00-header
+	chmod +x $RFSDIR/etc/update-motd.d/10-help-text
+	#rm -f $RFSDIR/etc/default/motd-news
+	#rm -f $RFSDIR/etc/update-motd.d/50-motd-news
+	chmod -x $RFSDIR/etc/update-motd.d/10-uname
+	echo -n > $RFSDIR/etc/motd
     fi
 }
 
