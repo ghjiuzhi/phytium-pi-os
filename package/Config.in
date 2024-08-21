@@ -258,6 +258,7 @@ menu "Filesystem and flash utilities"
 	source "package/phytium-tools/Config.in"
 	source "package/phytium-desktop-tools/Config.in"
 	source "package/kernel-headers/Config.in"
+	source "package/phytium-firstlogin/Config.in"
 endmenu
 
 menu "Fonts, cursors, icons, sounds and themes"

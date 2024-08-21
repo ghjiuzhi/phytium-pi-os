@@ -15,20 +15,10 @@ do_distrorfs_second_stage() {
     echo "4." $4
     echo "5." $5
     echo "6." $6
-    if [ ! -d /home/user ]; then
-    	useradd -m -d /home/user -s /bin/bash user
-    	gpasswd -a user sudo
-    	echo -e 'root\nroot\n' | passwd root
-    	echo -e 'user\nuser\n' | passwd user
-    	usermod -aG sudo user
-	chown -R user:user /home/user
-    fi
+    
     if [ -d /etc/shadow ]; then
 	cd /etc
 	chmod u=rw,g=r,o=r shadow
-    fi
-    if [ -e /home/user/.bashrc ];  then
-	echo "PATH=$PATH:/usr/sbin " >> /home/user/.bashrc
     fi
 
     # set default hostname
@@ -68,10 +58,9 @@ do_distrorfs_second_stage() {
 		rm -rf /usr/share/arctica-greeter/backgrounds/arctica-greeter.png || true
 		rm -rf /usr/share/arctica-greeter/logo.png || true
 	done
-	usermod -a -G video,render,audio user
 	
-	ln -sf /lib/systemd/system/lightdm.service /etc/systemd/system/display-manager.service
-        sed -i "s/gdm3/lightdm/" /etc/X11/default-display-manager
+        rm -f /etc/systemd/system/display-manager.service
+	sed -i "s/gdm3/lightdm/" /etc/X11/default-display-manager
         echo '[SeatDefaults]'  >> /etc/lightdm/lightdm.conf
         echo 'greeter-session=arctica-greeter'  >> /etc/lightdm/lightdm.conf
         echo 'user-session=xfce'  >> /etc/lightdm/lightdm.conf
@@ -90,11 +79,10 @@ do_distrorfs_second_stage() {
 	echo 'update-sink-proplist 0 device.description=HDMI'  >> /etc/pulse/default.pa
 	echo 'set-default-sink 1'  >> /etc/pulse/default.pa
 	echo 'load-module module-switch-on-connect'  >> /etc/pulse/default.pa
-	
-	# set the configuration of vim 
-	echo 'set mouse-=a'  >> /home/user/.vimrc
-	echo 'syntax on'  >> /home/user/.vimrc
 
+	# touch .desktop_firstrun 
+	touch /root/.desktop_firstlogin
+		
 	echo remove  packages.
 	DEBIAN_FRONTEND=noninteractive apt-get -y  remove  --purge parole || exit 1
     fi

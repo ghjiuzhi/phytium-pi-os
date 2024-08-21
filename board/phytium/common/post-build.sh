@@ -10,14 +10,6 @@ main()
 		ln -sf /lib/systemd/system/phytium-tee-supplicant.service $1/etc/systemd/system/sysinit.target.wants/phytium-tee-supplicant.service
 	fi
 
-	# change the priority order of the shared library directories
-        if ! grep -q "/usr/local/lib" $1/etc/ld.so.conf; then
-                sed -i '1 i /usr/local/lib' $1/etc/ld.so.conf
-                sudo chroot $1 ldconfig
-                sudo chown -R $USER:$GROUPS $1/etc/ld.so.cache
-                sudo chown -R $USER:$GROUPS $1/var/cache/ldconfig/aux-cache
-        fi
-
 	# alsa UCM
 	if grep -Eq "^BR2_PACKAGE_PHYTIUM_DESKTOP_TOOLS=y$" ${BR2_CONFIG}; then
 		ln -sf ../../Phytium/es8336/es8336.conf $1/usr/share/alsa/ucm2/conf.d/simple-card/phytium,pe220x-i2s-audio.conf
