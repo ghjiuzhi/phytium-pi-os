@@ -1,0 +1,2 @@
+config BR2_PACKAGE_PHYTIUM_FIRSTLOGIN
+        bool "phytium_firstlogin"

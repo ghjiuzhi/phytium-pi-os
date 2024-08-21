@@ -5,4 +5,9 @@ additional_full_packages_list=" python3-pygame  python3-tk thonny python3-pgzero
 additional_desktop_packages_list="tigervnc-standalone-server vlc rfkill blueman bluetooth gstreamer1.0-tools fbset audacity"
 
 # for Lite userland gathered from main repo
-additional_base_packages_list="systemd-timesyncd ssh sudo psmisc strace ncdu parted build-essential bash-completion gdb pkg-config python-is-python3 v4l-utils python3-gpiozero avahi-daemon lua5.1 luajit hardlink curl fake-hwclock nfs-common usbutils dphys-swapfile apt-listchanges usb-modeswitch libmtp-runtime rsync htop man-db rng-tools ssh-import-id ethtool ntfs-3g pciutils udisks2 zip p7zip-full file cifs-utils mkvtoolnix wpasupplicant wireless-tools dhcpcd5 net-tools vim locales git"
+additional_base_packages_list="systemd-timesyncd ssh sudo psmisc strace ncdu parted build-essential bash-completion gdb pkg-config python-is-python3 \
+v4l-utils python3-gpiozero avahi-daemon lua5.1 luajit hardlink curl fake-hwclock nfs-common usbutils dosfstools \
+dphys-swapfile apt-listchanges usb-modeswitch libmtp-runtime rsync htop man-db rng-tools \
+ssh-import-id ethtool ntfs-3g pciutils udisks2 zip p7zip-full file \
+cifs-utils mkvtoolnix wpasupplicant wireless-tools dhcpcd5 \
+net-tools vim locales git network-manager jq"

@@ -242,6 +242,7 @@ menu "Filesystem and flash utilities"
 	source "package/rootfs-chown/Config.in"
 	source "package/phytium-tools/Config.in"
 	source "package/phytium-desktop-tools/Config.in"
+	source "package/phytium-firstlogin/Config.in"
 endmenu
 
 menu "Fonts, cursors, icons, sounds and themes"
