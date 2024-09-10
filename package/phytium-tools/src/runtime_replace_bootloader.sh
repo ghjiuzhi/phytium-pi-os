@@ -12,8 +12,8 @@ usage()
 	echo "  [Option] can be: "
 	echo "			all: replace uboot+Image+dtb"
 	echo "			uboot: replace uboot"
-	echo " 			image: replace Image+dtb"
-	echo "  For example: $0 all"
+	echo " 			fitImage: replace Image+dtb"
+	echo "  For example: sudo $0 all"
 	echo "  Please make sure that the current directory contains fitImage or fip-all.bin that you want to replace."
 }
 
@@ -45,7 +45,7 @@ main()
 		dd if=fip-all.bin of=/dev/mmcblk0 bs=1M count=4 >> replace.log 2>&1
 		dd if=start.img of=/dev/mmcblk0 bs=512 count=1 >> replace.log 2>&1
 		rm -f start.img
-	elif [ "$1" == "image" ]; then
+	elif [ "$1" == "fitImage" ]; then
 		dd if=fitImage of=/dev/mmcblk0 bs=1M seek=4 count=60 >> replace.log 2>&1
 	else
 		echo "args error, exit"

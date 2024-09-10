@@ -16,11 +16,11 @@ usage() {
         echo "Usage: sudo $0 {all|fitImage|uboot} {version}"
         echo -e "	for \033[32muboot\033[0m, {version} can be v1.x or latest
 	for \033[32mfitImage\033[0m and \033[32mall\033[0m, {version} only be latest"
-	echo "		Example 1: $0 uboot v1.x
+	echo "		Example 1: sudo $0 uboot v1.x
 				--update uboot to version v1.x
-		Example 2: $0 fitImage latest
+		Example 2: sudo $0 fitImage latest
 				--update fitImage to the latest
-		Example 3: $0 all latest
+		Example 3: sudo $0 all latest
 				--update uboot and fit Image to the latest"
 }
 

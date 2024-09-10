@@ -153,8 +153,13 @@ LINUX_OVERRIDE_SRCDIR指定了一个本地的内核源码目录，这样就不�
 （3）开发板运行时，如果需要更换uboot、Image和dtb，可以在飞腾派上执行对应脚本，用法如下：  
 `$ sudo runtime_replace_bootloader.sh all`  
 `$ sudo runtime_replace_bootloader.sh uboot`  
-`$ sudo runtime_replace_bootloader.sh image`  
-以上三条命令分别实现了更换uboot+image+dtb、更换uboot和更换image+dtb的功能，要求当前目录下有fip-all.bin和fitImage文件。  
+`$ sudo runtime_replace_bootloader.sh fitImage`  
+以上三条命令分别实现了更换uboot+Image+dtb、更换uboot和更换Image+dtb的功能，要求当前目录下有fip-all.bin和fitImage文件。  
+（4）开发板运行时，如果需要远程升级uboot、Image和dtb，可以在飞腾派上执行对应脚本，用法如下：  
+`$ sudo phytium_ota all latest`
+`$ sudo phytium_ota uboot latest`
+`$ sudo phytium_ota fitImage latest`
+以上三条命令通过远程分别将uboot+Image+dtb、uboot和Image+dtb升级到最新版本。  
 
 # 编译内核模块
 关于如何编译内核外部模块，可参考https://www.kernel.org/doc/html/latest/kbuild/modules.html  
