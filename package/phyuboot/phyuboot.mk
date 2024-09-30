@@ -18,6 +18,7 @@ PHYUBOOT_RAMSIZE = $(BR2_PACKAGE_PHYUBOOT_RAMSIZE)
 
 define PHYUBOOT_INSTALL_IMAGES_CMDS
 	$(INSTALL) -D -m 0777 $(@D)/phyuboot/fip-all-optee-$(BR2_PACKAGE_PHYUBOOT_RAMSIZE).bin $(BINARIES_DIR)/fip-all.bin
+        $(if $(BR2_PACKAGE_PHYUBOOT_5G),$(INSTALL) -D -m 0777 $(@D)/phytium-ota/uboot/5g/fip-all-5g-$(BR2_PACKAGE_PHYUBOOT_RAMSIZE).bin $(BINARIES_DIR)/fip-all.bin)
 	$(INSTALL) -D -m 0777 $(PHYUBOOT_PKGDIR)/src/kernel.its $(BINARIES_DIR)/kernel.its
  	$(INSTALL) -D -m 755 $(PHYUBOOT_PKGDIR)/src/mkimage $(HOST_DIR)/bin/mkimage_phypi
 	PATH=$(BR_PATH) $(MKIMAGE_PI) -f $(BINARIES_DIR)/kernel.its  $(BINARIES_DIR)/fitImage
