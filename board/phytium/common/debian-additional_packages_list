@@ -9,5 +9,5 @@ additional_base_packages_list="systemd-timesyncd ssh sudo psmisc strace ncdu par
 v4l-utils python3-gpiozero avahi-daemon lua5.1 luajit hardlink curl fake-hwclock nfs-common usbutils dosfstools \
 dphys-swapfile apt-listchanges usb-modeswitch libmtp-runtime rsync htop man-db rng-tools \
 ssh-import-id ethtool ntfs-3g pciutils udisks2 zip p7zip-full file \
-cifs-utils mkvtoolnix wpasupplicant wireless-tools dhcpcd5 \
+cifs-utils mkvtoolnix wpasupplicant wireless-tools \
 net-tools vim locales git network-manager jq"
