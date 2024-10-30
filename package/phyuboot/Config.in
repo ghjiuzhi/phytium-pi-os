@@ -10,3 +10,8 @@ config BR2_PACKAGE_PHYUBOOT_RAMSIZE
           This is a comment that defines ram size is, 2G or 4g
 
 endif
+
+config BR2_PACKAGE_PHYUBOOT_5G
+        bool "phyuboot-5g"
+        help
+          Use The Uboot 5G Version

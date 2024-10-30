@@ -1,0 +1,2 @@
+config BR2_PACKAGE_PHYTIUM_ZRAM
+        bool "phytium_zram"
