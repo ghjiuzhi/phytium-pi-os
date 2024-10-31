@@ -154,16 +154,16 @@ ethercat用户态的库、工具被安装到根文件系统：
 openamp_core0.elf安装到/lib/firmware,用户空间测试程序安装到/usr/bin。  
 关于openamp的使用方法等更多信息，请参考`https://gitee.com/phytium_embedded/phytium-embedded-docs/tree/master/open-amp`  
 
-### 支持5G
-飞腾派适配了移远通信 RG200U-CN MINIPCIE 5G模块。使用默认配置文件phytiumpi_xxx_defconfig，编译的SD卡镜像不支持5G上网功能。如果需要使用
-RG200U-CN MINIPCIE 5G模块上网，需要重新编译生成SD卡镜像。  
+### 支持4G/5G
+使用默认配置phytiumpi_xxx_defconfig编译出的SD卡镜像，默认支持移远通信EC20CEHDLG-128-SNNS无线通信4G模块。如何实现4G模块上网，参考[飞腾派支持4G模块上网](https://gitee.com/phytium_embedded/phytium-pi-os/wikis/%E9%A3%9E%E8%85%BE%E6%B4%BE%E6%94%AF%E6%8C%814G%E6%A8%A1%E5%9D%97%E4%B8%8A%E7%BD%91)  
+使用默认配置phytiumpi_xxx_defconfig编译出的SD卡镜像不支持5G上网功能。如果需要支持移远通信RG200U-CN MINIPCIE 5G模块上网，需要重新编译生成SD卡镜像。  
 （1）使用phytiumpi_xxx_defconfig作为基础配置项，合并支持5G模块的配置：  
 `./support/kconfig/merge_config.sh configs/phytiumpi_desktop_defconfig configs/phytiumpi_5g.config`  
 （2）编译  
 `$ make`  
 （3）镜像的输出位置  
 生成的根文件系统、内核、sdcard.img 镜像位于output/images目录。  
-关于使用5G模块上网的详细步骤，请参考本仓库的wiki。
+关于使用5G模块上网的详细步骤，请参考本仓库的wiki[飞腾派支持5G模块上网](https://gitee.com/phytium_embedded/phytium-pi-os/wikis/%E9%A3%9E%E8%85%BE%E6%B4%BE%E6%94%AF%E6%8C%815G%E6%A8%A1%E5%9D%97%E4%B8%8A%E7%BD%91)。
 
 ## 清理编译结果
 （1）`$ make clean`  
@@ -217,16 +217,17 @@ LINUX_OVERRIDE_SRCDIR指定了一个本地的内核源码目录，这样就不�
 其中，/dev/sdx表示sd卡对应的设备节点名称；  
 如果编译的是phytiumpi_desktop_defconfig，使用第一条命令；如果编译的是phytiumpi_defconfig，使用第二条命令。  
 （2）SD卡接到开发板，启动开发板电源，启动文件系统  
-（3）开发板运行时，如果需要更换uboot、Image和dtb，可以在飞腾派上执行对应脚本，用法如下：  
+（3）开发板第一次启动时，系统首先运行phytium-firstlogin程序。该程序的主要功能包括设置root用户密码、创建普通用户、连接网络、设置区域和设置语言环境等。详细见[phytium-firstlogin介绍与使用](https://gitee.com/phytium_embedded/phytium-pi-os/wikis/phytium-firstlogin%E4%BB%8B%E7%BB%8D%E4%B8%8E%E4%BD%BF%E7%94%A8)  
+（4）开发板运行时，如果需要更换uboot、Image和dtb，可以在飞腾派上执行对应脚本，用法如下：  
 `$ sudo runtime_replace_bootloader.sh all`  
 `$ sudo runtime_replace_bootloader.sh uboot`  
 `$ sudo runtime_replace_bootloader.sh fitImage`  
 以上三条命令分别实现了更换uboot+Image+dtb、更换uboot和更换Image+dtb的功能，要求当前目录下有fip-all.bin和fitImage文件。  
-（4）开发板运行时，如果需要远程升级uboot、Image和dtb，可以在飞腾派上执行对应脚本，用法如下：  
+（5）开发板运行时，如果需要远程升级uboot、Image和dtb，可以在飞腾派上执行对应脚本，用法如下：  
 `$ sudo phytium_ota all latest`  
 `$ sudo phytium_ota uboot latest`  
 `$ sudo phytium_ota fitImage latest`  
-以上三条命令通过远程分别将uboot+Image+dtb、uboot和Image+dtb升级到最新版本。  
+以上三条命令通过远程分别将uboot+Image+dtb、uboot和Image+dtb升级到最新版本。关于phytium_ota更多信息，可以参考[phytium_ota介绍与使用](https://gitee.com/phytium_embedded/phytium-pi-os/wikis/phytium_ota%E4%BB%8B%E7%BB%8D%E4%B8%8E%E4%BD%BF%E7%94%A8)
 
 # 编译内核模块
 关于如何编译内核外部模块，可参考https://www.kernel.org/doc/html/latest/kbuild/modules.html   
