@@ -85,6 +85,10 @@ do_distrorfs_second_stage() {
         if [ -f /etc/cups/cupsd.conf ]; then
                 echo "SSLOptions MinTLS1.2" >> /etc/cups/cupsd.conf
         fi
+	
+	# set the configuration of vim 
+	echo 'set mouse-=a'  >> /root/.vimrc
+	echo 'syntax on'  >> /root/.vimrc
 
 	echo remove  packages.
 	DEBIAN_FRONTEND=noninteractive apt-get -y  remove  --purge parole || exit 1
