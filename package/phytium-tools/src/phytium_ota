@@ -22,7 +22,7 @@ usage() {
 		Example 2: sudo $0 fitImage latest
 				--update fitImage to the latest
 		Example 3: sudo $0 all latest
-				--update uboot and fit Image to the latest"
+				--update uboot,fitImage and rootfs to the latest"
 }
 
 while true; do
@@ -132,7 +132,9 @@ get_uboot_and_fitImage() {
 	
 	rm -rf $download_dir
 	mkdir -p $download_dir	
-	
+
+	apt install -y git
+
 	git clone -b develop --depth 1 $download_site $download_dir
 	if [ "$?" != "0" ]; then
                 echo -e "\033[1;31mget uboot and fitImage failed\033[0m"
@@ -144,18 +146,93 @@ get_uboot_and_fitImage() {
 
 } # get_uboot_and_fitImage
 
+install_and_remove_packages() {
+        apt install -y locales audacity jq network-manager
+        apt remove -y dhcpcd5
+} # install_and_remove_package
+
+rootfs_configure() {
+        # rootfs-chown
+        systemctl enable systemd-rootfs-chown.service
+        # phytium-zram
+        systemctl enable phytium-zram-config.service
+        # phytium-vpu
+        systemctl enable phytium-vpu.service
+
+        # disable default sink
+        sed -i 's/^default-sink = alsa_output.platform-sound.stereo-fallback/#&/' "/etc/pulse/client.conf"
+        # set kernel loglevel
+        sed -i 's/#kernel.printk = 3 4 1 3/kernel.printk = 4 4 1 7/' "/etc/sysctl.d/99-sysctl.conf"
+        # set the name of the sound output devices
+        sed -i 's/^update-sink-proplist 1 device.description=Headphone/#&/' "/etc/pulse/default.pa"
+        sed -i 's/^set-default-sink 1/#&/' "/etc/pulse/default.pa"
+        if ! grep -q '^update-sink-proplist 0 device.description=HDMI' "/etc/pulse/default.pa"; then
+                echo 'update-sink-proplist 0 device.description=HDMI'  >> "/etc/pulse/default.pa"
+        fi
+        if ! grep -q '^load-module module-switch-on-connect' "/etc/pulse/default.pa"; then
+                echo 'load-module module-switch-on-connect'  >> "/etc/pulse/default.pa"
+        fi
+        # enable ping for user
+        if [ ! -e "/etc/sysctl.d/10-custom-ping-group.conf" ]; then
+                echo 'net.ipv4.ping_group_range=1000 1000'  >> "/etc/sysctl.d/10-custom-ping-group.conf"
+        fi
+	# set release message
+        echo DISTRIB_ID=Phytium > /etc/lsb-release
+        echo DISTRIB_RELEASE=1.0 >> /etc/lsb-release
+        echo DISTRIB_CODENAME=1.0 >> /etc/lsb-release
+        echo 'DISTRIB_DESCRIPTION="Phytium Pi OS V1.6"' >> /etc/lsb-release
+        sed -i 's/ID=Phytium/ID=debian/' "/usr/lib/os-release"
+        echo '#!/bin/sh' > /etc/update-motd.d/10-help-text
+        echo 'printf "\n"' >> /etc/update-motd.d/10-help-text
+        echo 'printf " * Support:        https://gitee.com/phytium_embedded/phytium-pi-os\n"' >> /etc/update-motd.d/10-help-text
+        chmod +x /etc/update-motd.d/00-header
+        chmod +x /etc/update-motd.d/10-help-text
+        chmod -x /etc/update-motd.d/10-uname
+        echo -n > $RFSDIR/etc/motd
+        # cups disable TLSv1.0 and TLSv1.1
+        if [ -f /etc/cups/cupsd.conf ]; then
+                if ! grep -q '^SSLOptions MinTLS1.2' "/etc/cups/cupsd.conf"; then
+                        echo "SSLOptions MinTLS1.2"  >> "/etc/cups/cupsd.conf"
+                fi
+        fi
+
+        if dpkg -s openssh-server &> /dev/null; then
+                sed -i 's/#PermitRootLogin prohibit-password/PermitRootLogin yes/g' /etc/ssh/sshd_config
+                #ssh: disable weak MAC algorithm
+                if ! grep -q '^MACs hmac-sha2-256,hmac-sha2-512' "/etc/ssh/sshd_config"; then
+                        echo "MACs hmac-sha2-256,hmac-sha2-512"  >> "/etc/ssh/sshd_config"
+                fi
+        fi
+	# rm display-manager for phytium-firstlogin
+        rm -f /etc/systemd/system/display-manager.service
+        # touch .desktop_firstrun for phytium-firstlogin
+        if [ ! -e "/root/.desktop_firstlogin" ]; then
+                touch /root/.desktop_firstlogin
+        fi
+        # touch for phytium-firstlogin
+        if [ ! -e "/root/.not_logged_in_yet" ]; then
+                touch /root/.not_logged_in_yet
+        fi
+} # rootfs_configure
+
 # replace_uboot_and_fitImage
 # $1: can be all\uboot\fitImage
 # $2: can be latest\v1.5\msata, etc
 replace_uboot_and_fitImage() {
 
 	if [ "$1" == "all" ]; then
-       		echo -e "\033[1;32mcheck hash...\033[0m"
-		check-hash $hash_dir/uboot/$2/$uboot_hash $dest_dir/uboot/$2/$uboot_bin $uboot_bin
-		check-hash $hash_dir/fitImage/$2/$kernel_version/fitImage.hash $dest_dir/fitImage/$2/$kernel_version/fitImage fitImage
-		check-hash $hash_dir/fitImage/$2/$kernel_version/linux-headers-$kernel_version.deb.hash $dest_dir/fitImage/$2/$kernel_version/linux-headers-$kernel_version.deb linux-headers-$kernel_version.deb
-		check-hash $hash_dir/fitImage/$2/$kernel_version/linux-image-$kernel_version.deb.hash $dest_dir/fitImage/$2/$kernel_version/linux-image-$kernel_version.deb linux-image-$kernel_version.deb
-		
+		echo -e "\033[1;32mdownload phytium-tools...\033[0m"
+		dpkg -i $dest_dir/rootfs/$2/phytium-tools.deb
+		echo -e "\033[1;32mcheck hash...\033[0m"
+                check-hash $hash_dir/uboot/$2/$uboot_hash $dest_dir/uboot/$2/$uboot_bin $uboot_bin
+                check-hash $hash_dir/fitImage/$2/$kernel_version/fitImage.hash $dest_dir/fitImage/$2/$kernel_version/fitImage fitImage
+                check-hash $hash_dir/fitImage/$2/$kernel_version/linux-headers-$kernel_version.deb.hash $dest_dir/fitImage/$2/$kernel_version/linux-headers-$kernel_version.deb linux-headers-$kernel_version.deb
+                check-hash $hash_dir/fitImage/$2/$kernel_version/linux-image-$kernel_version.deb.hash $dest_dir/fitImage/$2/$kernel_version/linux-image-$kernel_version.deb linux-image-$kernel_version.deb
+		check-hash $hash_dir/rootfs/$2/phytium-desktop-tools.deb.hash $dest_dir/rootfs/$2/phytium-desktop-tools.deb phytium-desktop-tools.deb
+		check-hash $hash_dir/rootfs/$2/phytium-firstlogin.deb.hash $dest_dir/rootfs/$2/phytium-firstlogin.deb phytium-firstlogin.deb
+		check-hash $hash_dir/rootfs/$2/phytium-vpu.deb.hash $dest_dir/rootfs/$2/phytium-vpu.deb phytium-vpu.deb
+		check-hash $hash_dir/rootfs/$2/phytium-zram.deb.hash $dest_dir/rootfs/$2/phytium-zram.deb phytium-zram.deb
+		check-hash $hash_dir/rootfs/$2/rootfs-chown.deb.hash $dest_dir/rootfs/$2/rootfs-chown.deb rootfs-chown.deb
 		echo -e "\033[1;32mupdate uboot...\033[0m"
 		# to preserve the partition table.
                 dd if=/dev/mmcblk0 of=start.img bs=512 count=1 >> $dest_dir/uboot/$2/replace.log 2>&1
@@ -166,6 +243,15 @@ replace_uboot_and_fitImage() {
 		dd if=$dest_dir/fitImage/$2/$kernel_version/fitImage of=/dev/mmcblk0 bs=1M seek=4 count=60 >> $dest_dir/fitImage/$2/$kernel_version/replace.log 2>&1
                 dpkg -i $dest_dir/fitImage/$2/$kernel_version/linux-headers-$kernel_version.deb
 		dpkg -i $dest_dir/fitImage/$2/$kernel_version/linux-image-$kernel_version.deb
+		echo -e "\033[1;32mupdate rootfs...\033[0m"
+                install_and_remove_packages
+                cp -f $dest_dir/rootfs/$2/lscpu /usr/bin/
+                dpkg -i $dest_dir/rootfs/$2/phytium-desktop-tools.deb
+                dpkg -i $dest_dir/rootfs/$2/phytium-firstlogin.deb
+                dpkg -i $dest_dir/rootfs/$2/phytium-vpu.deb
+                dpkg -i $dest_dir/rootfs/$2/phytium-zram.deb
+                dpkg -i $dest_dir/rootfs/$2/rootfs-chown.deb
+                rootfs_configure
 	elif [ "$1" == "uboot" ]; then	
        		echo -e "\033[1;32mcheck hash...\033[0m"
 		check-hash $hash_dir/uboot/$2/$uboot_hash $dest_dir/uboot/$2/$uboot_bin $uboot_bin
