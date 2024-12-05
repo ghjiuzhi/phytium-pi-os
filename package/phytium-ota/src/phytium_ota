@@ -1,0 +1,254 @@
+#!/bin/bash
+
+# Phytium phytiumpi ota script
+#
+# Copyright (c) 2024 Phytium Technology Co., Ltd.
+#
+#  phytium_ota.sh - To replace fip-all.bin and fitImage through the 
+#  network on the phytiumpi development board.
+#
+
+download_dir="/usr/local/phytium-libs"
+download_site="https://gitee.com/phytium_embedded/phytium-rogue-umlibs.git"
+dest_dir="/usr/local/phytium-ota"
+hash_dir="/usr/lib/phytium/phytium-ota-hash"
+
+usage() {
+        echo "Usage: sudo $0 {all|fitImage|uboot} {version}"
+        echo -e "	for \033[32muboot\033[0m, {version} can be v1.x or latest, etc
+	for \033[32mfitImage\033[0m and \033[32mall\033[0m, {version} only be latest"
+	echo "		Example 1: sudo $0 uboot v1.x
+				--update uboot to version v1.x
+		Example 2: sudo $0 fitImage latest
+				--update fitImage to the latest
+		Example 3: sudo $0 all latest
+				--update uboot,fitImage and rootfs to the latest"
+}
+
+while true; do
+        case $1 in
+        "-h" | "-help")
+                usage
+                exit
+                ;;
+        *)
+                break
+                ;;
+        esac
+done
+
+check_args()
+{
+	if [ "$#" -ne 2 ]; then
+		echo -e "\033[1;31mUsage: sudo $0 {all|fitImage|uboot} {latest|v1.x}\033[0m"
+		exit 1
+	fi
+	if [ "$1" != "all" ] && [ "$1" != "fitImage" ] && [ "$1" != "uboot"  ]; then
+                echo -e "\033[1;31mError: First argument must be 'all', 'fitImage', or 'uboot'.\033[0m"
+	       	exit 1
+        fi
+
+        if [[ "$2" != "latest" && "$2" != "msata" && "$2" != "5g" && ! "$2" =~ ^v1\.[0-9]+$ ]]; then
+                echo -e "\033[1;31mError: Second argument must be 'latest', "msata", "5g" or 'v1.x'.\033[0m"
+		exit 1
+        fi
+}
+
+mem_info=$(LC_ALL=C free -w 2>/dev/null | grep "^Mem" || LC_ALL=C free | grep "^Mem")
+mem_info=$(echo $mem_info | awk '{print $2}')
+memory_total=$(( mem_info * 1024 ))
+# compare to 3GB
+if [ $memory_total -ge 3221225472 ]; then
+	mem=4GB
+else
+	mem=2GB
+fi
+
+# uboot
+uboot_type=optee
+if [ "$2" == "msata" ]; then
+        uboot_type=msata
+elif [ "$2" == "5g" ]; then
+        uboot_type=5g
+fi
+uboot_bin="fip-all-$uboot_type-$mem.bin"
+
+uboot_hash="$uboot_bin.hash"
+
+# get kernel version
+kernel_version=$(uname -r)
+
+# unsupport rt kernel and 4.19
+if [[ $kernel_version =~ ^((5\.10\.[0-9]+))-phytium.* ]]; then
+	kernel_version="5.10"
+elif [[ $kernel_version =~ ^((6\.6\.[0-9]+))-phytium.* ]]; then
+	kernel_version="6.6"
+else
+	echo -e "\033[31munsupport kernel version: $kernel_version\033[0m"
+	exit 1
+fi
+
+detect_and_set_network() {
+	# Grab this machine's public IP address
+        PUBLIC_IP=$(curl --max-time 5 -s https://ipinfo.io/ip)
+
+        # Check if we have wireless adaptor
+        WIFI_DEVICE=$(LC_ALL=C nmcli dev status | grep " wifi " 2> /dev/null)
+
+        if [ -z "$PUBLIC_IP" ]; then
+
+                # ask for connecting to wireless if wifi device is found
+                if [[ -n "$WIFI_DEVICE" ]]; then
+                        echo -e "Internet connection was \x1B[91mnot detected\x1B[0m."
+                        echo ""
+                        unset response
+                        while [[ ! "${response}" =~ ^(Y|y|N|n)$ ]]; do
+                                if [ -z $PRESET_CONNECT_WIRELESS ];then
+                                        read -r -p "Connect via wireless? [Y/n] " response
+                                        response=${response:-Y}
+                                else
+                                        response=n
+                                fi
+                                echo "$response"
+                        done
+                        if [[ "${response}" =~ ^(Y|y)$ ]]; then
+                                nmtui-connect
+                        fi
+                        echo ""
+                fi
+        fi
+	# Grab IP once again if not found
+        [[ -z "$PUBLIC_IP" && -n "$WIFI_DEVICE" ]] && PUBLIC_IP=$(curl --max-time 5 -s https://ipinfo.io/ip)
+	
+	if [ -z "$PUBLIC_IP" ]; then
+		echo -e "Internet connection was \x1B[91mnot detected\x1B[0m."
+		echo "exit"
+		exit 1;
+	fi
+} # detect_and_set_network
+
+# get fip-all.bin and fitImage from gitee.
+get_uboot_and_fitImage() {
+	
+	rm -rf $download_dir
+	mkdir -p $download_dir	
+
+	apt install -y git
+
+	git clone -b develop --depth 1 $download_site $download_dir
+	if [ "$?" != "0" ]; then
+                echo -e "\033[1;31mget uboot and fitImage failed\033[0m"
+                exit 1
+        fi
+	echo -e "\033[1;32mget uboot and fitImage success\033[0m"
+	rm -rf $dest_dir
+	cp -rf $download_dir/phytium-ota /usr/local
+
+} # get_uboot_and_fitImage
+
+# replace_uboot_and_fitImage
+# $1: can be all\uboot\fitImage
+# $2: can be latest\v1.5\msata, etc
+replace_uboot_and_fitImage() {
+	
+	echo -e "\033[1;32minstalling phytium-ota...\033[0m"
+	dpkg -i $dest_dir/rootfs/$2/phytium-ota.deb
+
+	if [ "$1" == "all" ]; then
+		uboot_latest=$(check-latest $dest_dir uboot)
+                if [ "${uboot_latest}" = "latest" ]; then
+                        echo -e "\033[1;32muboot is already latest, nothing to do...\033[0m"
+                else
+                	echo -e "\033[1;32mcheck hash...\033[0m"
+                	check-hash $hash_dir/uboot/$2/$uboot_hash $dest_dir/uboot/$2/$uboot_bin $uboot_bin
+			echo -e "\033[1;32mupdate uboot...\033[0m"
+                	# to preserve the partition table.
+                	dd if=/dev/mmcblk0 of=start.img bs=512 count=1 >> $dest_dir/uboot/$2/replace.log 2>&1
+                	dd if=$dest_dir/uboot/$2/$uboot_bin of=/dev/mmcblk0 bs=1M count=4 >> $dest_dir/uboot/$2/replace.log 2>&1
+               		dd if=start.img of=/dev/mmcblk0 bs=512 count=1 >> $dest_dir/uboot/$2/replace.log 2>&1
+                	rm -f start.img
+		fi
+		fitImage_latest=$(check-latest $dest_dir fitImage)
+		if [ "${fitImage_latest}" = "latest" ]; then
+                        echo -e "\033[1;32mkernel is already latest, nothing to do...\033[0m"
+                else
+			tar -xvf $dest_dir/fitImage/$2/$kernel_version/fitImage.tar -C $dest_dir/fitImage/$2/$kernel_version/ 
+			echo -e "\033[1;32mcheck hash...\033[0m"
+                	check-hash $hash_dir/fitImage/$2/$kernel_version/fitImage.hash $dest_dir/fitImage/$2/$kernel_version/fitImage fitImage
+                	check-hash $hash_dir/fitImage/$2/$kernel_version/linux-headers-$kernel_version.deb.hash $dest_dir/fitImage/$2/$kernel_version/linux-headers-$kernel_version.deb linux-headers-$kernel_version.deb
+                	check-hash $hash_dir/fitImage/$2/$kernel_version/linux-image-$kernel_version.deb.hash $dest_dir/fitImage/$2/$kernel_version/linux-image-$kernel_version.deb linux-image-$kernel_version.deb
+			echo -e "\033[1;32mupdate fitImage...\033[0m"
+			dd if=$dest_dir/fitImage/$2/$kernel_version/fitImage of=/dev/mmcblk0 bs=1M seek=4 count=60 >> $dest_dir/fitImage/$2/$kernel_version/replace.log 2>&1
+                	dpkg -i $dest_dir/fitImage/$2/$kernel_version/linux-headers-$kernel_version.deb
+                	dpkg -i $dest_dir/fitImage/$2/$kernel_version/linux-image-$kernel_version.deb
+                fi
+		rootfs_latest=$(check-latest $dest_dir rootfs)
+		if [ "${rootfs_latest}" = "latest" ]; then
+                        echo -e "\033[1;32mrootfs is already latest, nothing to do...\033[0m"
+                else   
+			tar -xvf $dest_dir/rootfs/$2/rootfs.tar -C $dest_dir/rootfs/$2/ 
+			echo -e "\033[1;32mcheck hash...\033[0m"
+                	check-hash $hash_dir/rootfs/$2/phytium-desktop-tools.deb.hash $dest_dir/rootfs/$2/phytium-desktop-tools.deb phytium-desktop-tools.deb
+                	check-hash $hash_dir/rootfs/$2/phytium-firstlogin.deb.hash $dest_dir/rootfs/$2/phytium-firstlogin.deb phytium-firstlogin.deb
+                	check-hash $hash_dir/rootfs/$2/phytium-vpu.deb.hash $dest_dir/rootfs/$2/phytium-vpu.deb phytium-vpu.deb
+                	check-hash $hash_dir/rootfs/$2/phytium-zram.deb.hash $dest_dir/rootfs/$2/phytium-zram.deb phytium-zram.deb
+                	check-hash $hash_dir/rootfs/$2/rootfs-chown.deb.hash $dest_dir/rootfs/$2/rootfs-chown.deb rootfs-chown.deb
+                	check-hash $hash_dir/rootfs/$2/phytium-tools.deb.hash $dest_dir/rootfs/$2/phytium-tools.deb phytium-tools.deb
+			check-hash $hash_dir/rootfs/$2/lscpu.hash $dest_dir/rootfs/$2/lscpu lscpu
+                	echo -e "\033[1;32mupdate rootfs...\033[0m"
+                	cp -f $dest_dir/rootfs/$2/lscpu /usr/bin/
+                	dpkg -i $dest_dir/rootfs/$2/phytium-desktop-tools.deb
+                	dpkg -i $dest_dir/rootfs/$2/phytium-firstlogin.deb
+                	dpkg -i $dest_dir/rootfs/$2/phytium-vpu.deb
+                	dpkg -i $dest_dir/rootfs/$2/phytium-zram.deb
+                	dpkg -i $dest_dir/rootfs/$2/rootfs-chown.deb
+                	dpkg -i $dest_dir/rootfs/$2/phytium-tools.deb
+                	rootfs_ota
+		fi
+	elif [ "$1" == "uboot" ]; then	
+       		echo -e "\033[1;32mcheck hash...\033[0m"
+		check-hash $hash_dir/uboot/$2/$uboot_hash $dest_dir/uboot/$2/$uboot_bin $uboot_bin
+
+		echo -e "\033[1;32mupdate uboot...\033[0m"
+		# to preserve the partition table.
+		dd if=/dev/mmcblk0 of=start.img bs=512 count=1 >> $dest_dir/$1/$2/replace.log 2>&1
+		dd if=$dest_dir/$1/$2/$uboot_bin of=/dev/mmcblk0 bs=1M count=4 >> $dest_dir/$1/$2/replace.log 2>&1
+        	dd if=start.img of=/dev/mmcblk0 bs=512 count=1 >> $dest_dir/$1/$2/replace.log 2>&1
+		rm -f start.img
+	elif [ "$1" == "fitImage" ]; then
+		tar -xvf $dest_dir/fitImage/$2/$kernel_version/fitImage.tar -C $dest_dir/fitImage/$2/$kernel_version/
+		fitImage_latest=$(check-latest $dest_dir fitImage)
+                if [ "${fitImage_latest}" = "latest" ]; then
+                        echo -e "\033[1;32mkernel is already latest, nothing to do...\033[0m"
+                else
+                        tar -xvf $dest_dir/fitImage/$2/$kernel_version/fitImage.tar -C $dest_dir/fitImage/$2/$kernel_version/
+                        echo -e "\033[1;32mcheck hash...\033[0m"
+                        check-hash $hash_dir/fitImage/$2/$kernel_version/fitImage.hash $dest_dir/fitImage/$2/$kernel_version/fitImage fitImage
+                        check-hash $hash_dir/fitImage/$2/$kernel_version/linux-headers-$kernel_version.deb.hash $dest_dir/fitImage/$2/$kernel_version/linux-headers-$kernel_version.deb linux-headers-$kernel_version.deb
+                        check-hash $hash_dir/fitImage/$2/$kernel_version/linux-image-$kernel_version.deb.hash $dest_dir/fitImage/$2/$kernel_version/linux-image-$kernel_version.deb linux-image-$kernel_version.deb
+                        echo -e "\033[1;32mupdate fitImage...\033[0m"
+                        dd if=$dest_dir/fitImage/$2/$kernel_version/fitImage of=/dev/mmcblk0 bs=1M seek=4 count=60 >> $dest_dir/fitImage/$2/$kernel_version/replace.log 2>&1
+                        dpkg -i $dest_dir/fitImage/$2/$kernel_version/linux-headers-$kernel_version.deb
+                        dpkg -i $dest_dir/fitImage/$2/$kernel_version/linux-image-$kernel_version.deb
+                fi
+	else
+                echo -e "\033[1;31margs error, exit\033[0m"
+        fi
+	
+	if [ "$?" != "0" ]; then
+                echo -e "\033[1;31mreplace_uboot_and_fitImage failed\033[0m"
+                exit 1
+        fi
+
+	echo -e "\033[1;32mupdate success, please reboot now\033[0m"
+} # replace_uboot_and_fitImage
+
+
+main() {
+	check_args $1 $2
+	detect_and_set_network
+	get_uboot_and_fitImage $1 $2
+	replace_uboot_and_fitImage $1 $2
+}
+
+main $@
