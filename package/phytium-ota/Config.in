@@ -1,0 +1,2 @@
+config BR2_PACKAGE_PHYTIUM_OTA
+        bool "phytium_ota"
