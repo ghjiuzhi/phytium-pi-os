@@ -150,16 +150,18 @@ LINUX_OVERRIDE_SRCDIR指定了一个本地的内核源码目录，这样就不�
 如果编译的是phytiumpi_desktop_defconfig，使用第一条命令；  
 如果编译的是phytiumpi_defconfig，使用第二条命令。  
 （2）SD卡接到开发板，启动开发板电源，启动文件系统  
-（3）开发板运行时，如果需要更换uboot、Image和dtb，可以在飞腾派上执行对应脚本，用法如下：  
+ (3）开发板第一次启动时，系统首先运行phytium-firstlogin程序。该程序的主要功能包括设置root用户密码、创建普通用户、连接网络、设置区域和设置语言环境等。详细见[phytium-firstlogin介绍与使用
+](https://gitee.com/phytium_embedded/phytium-pi-os/wikis/phytium-firstlogin%E4%BB%8B%E7%BB%8D%E4%B8%8E%E4%BD%BF%E7%94%A8)   
+（4）开发板运行时，如果需要更换uboot、Image和dtb，可以在飞腾派上执行对应脚本，用法如下：  
 `$ sudo runtime_replace_bootloader.sh all`  
 `$ sudo runtime_replace_bootloader.sh uboot`  
 `$ sudo runtime_replace_bootloader.sh fitImage`  
 以上三条命令分别实现了更换uboot+Image+dtb、更换uboot和更换Image+dtb的功能，要求当前目录下有fip-all.bin和fitImage文件。  
-（4）开发板运行时，如果需要远程升级uboot、Image和dtb，可以在飞腾派上执行对应脚本，用法如下：  
+（5）开发板运行时，如果需要远程升级uboot、Image和dtb，可以在飞腾派上执行对应脚本，用法如下：  
 `$ sudo phytium_ota all latest`  
 `$ sudo phytium_ota uboot latest`  
 `$ sudo phytium_ota fitImage latest`  
-以上三条命令通过远程分别将uboot+Image+dtb、uboot和Image+dtb升级到最新版本。  
+以上三条命令通过远程分别将uboot+Image+dtb、uboot和Image+dtb升级到最新版本。   
 
 # 编译内核模块
 关于如何编译内核外部模块，可参考https://www.kernel.org/doc/html/latest/kbuild/modules.html  
