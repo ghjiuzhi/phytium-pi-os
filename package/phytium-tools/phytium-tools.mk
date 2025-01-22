@@ -7,7 +7,7 @@
 PHYTIUM_TOOLS_VERSION = 0.1
 PHYTIUM_TOOLS_SITE = package/phytium-tools/src
 PHYTIUM_TOOLS_SITE_METHOD = local
-PHYTIUM_TOOLS_INSTALL_TARGET_CMDS = YES
+PHYTIUM_TOOLS_INSTALL_TARGET = YES
 
 define  PHYTIUM_TOOLS_INSTALL_TARGET_CMDS
         mkdir -p $(TARGET_DIR)/usr/bin
@@ -16,6 +16,7 @@ define  PHYTIUM_TOOLS_INSTALL_TARGET_CMDS
 	mkdir -p $(TARGET_DIR)/lib/firmware/rtw88/
 	mkdir -p $(TARGET_DIR)/lib/firmware/rtl_bt/
 	mkdir -p $(TARGET_DIR)/etc/modprobe.d/
+	mkdir -p $(TARGET_DIR)/usr/lib/phytium/
 	$(INSTALL) -m 755 -D $(@D)/rtlbt/* $(TARGET_DIR)/lib/firmware/rtlbt/
 	$(INSTALL) -m 755 -D $(@D)/rtk_hciattach $(TARGET_DIR)/usr/bin/
 	$(INSTALL) -m 755 -D $(@D)/resize.sh  $(TARGET_DIR)/usr/bin/
@@ -26,6 +27,10 @@ define  PHYTIUM_TOOLS_INSTALL_TARGET_CMDS
 	$(INSTALL) -m 755 -D $(@D)/rtlbt/rtl8821c_config $(TARGET_DIR)/lib/firmware/rtl_bt/rtl8821c_config.bin
 	$(INSTALL) -m 755 -D $(@D)/rtlbt/rtl8821c_fw $(TARGET_DIR)/lib/firmware/rtl_bt/rtl8821c_fw.bin
 	$(INSTALL) -m 755 -D $(@D)/rtw88.conf $(TARGET_DIR)/etc/modprobe.d/
+	$(INSTALL) -m 755 -D $(@D)/phytium_ota $(TARGET_DIR)/usr/bin/
+	$(INSTALL) -m 755 -D $(@D)/quectel-CM $(TARGET_DIR)/usr/bin/
+	$(INSTALL) -m 755 -D $(@D)/check-hash $(TARGET_DIR)/usr/bin/
+        cp -rf $(@D)/phytium-ota-hash/ $(TARGET_DIR)/usr/lib/phytium/
 endef
 
 $(eval $(generic-package))

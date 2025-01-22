@@ -8,11 +8,12 @@
 while true; do
 
 	FLAG="$(pactl list sinks | grep -oP '\[Out\] Headphones:.*?\bnot available\b' | grep -o 'not available')"
-	
-	if [ -z "$FLAG" ]; then
-		pacmd set-default-sink 1
+	if pgrep -x pulseaudio > /dev/null
+	then
+		if [ -z "$FLAG" ]; then
+			pacmd set-default-sink 1
+		fi
 	fi
-
 	sleep 2
 
 done
