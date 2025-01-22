@@ -5,15 +5,25 @@
 # Copyright (c) 2024 Phytium Technology Co., Ltd.
 
 
+FLAG=true
+
 while true; do
 
-	FLAG="$(pactl list sinks | grep -oP '\[Out\] Headphones:.*?\bnot available\b' | grep -o 'not available')"
-	if pgrep -x pulseaudio > /dev/null
-	then
-		if [ -z "$FLAG" ]; then
-			pacmd set-default-sink 1
+	HEADPHONE_AVAILABLE="$(pactl list cards | grep -oP '\[Out\] Headphones:.*?\b available\b' | grep -o 'not')"
+	if pgrep -x pulseaudio > /dev/null; then
+		if [ -z "$HEADPHONE_AVAILABLE" ]; then
+			pactl set-card-profile 1 HiFi
+			if [ "$FLAG" == true ]; then
+				pacmd update-sink-proplist alsa_output.platform-sound.HiFi__hw_phytiumpe220xi2_0__sink device.description=Headphone
+				pacmd set-default-sink alsa_output.platform-sound.HiFi__hw_phytiumpe220xi2_0__sink
+
+				FLAG=false
+			fi
+
+		elif [ -n "$HEADPHONE_AVAILABLE" ] && [ "$FLAG" == false ]; then
+			FLAG=true
 		fi
 	fi
-	sleep 2
+	sleep 1
 
 done
