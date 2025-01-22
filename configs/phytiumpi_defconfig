@@ -59,10 +59,6 @@ BR2_ROOTFS_DEVICE_TABLE="system/device_table.txt board/phytium/common/device_tab
 
 BR2_PACKAGE_BUSYBOX=n
 
-# Vpu-lib
-BR2_PACKAGE_VPU_LIB=y
-BR2_PACKAGE_VPU_LIB_CPU_MODEL="e2000"
-
 # Phytium_tools
 BR2_PACKAGE_PHYTIUM_TOOLS=y
 
