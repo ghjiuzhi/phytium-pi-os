@@ -1,0 +1,2 @@
+*multilib:
+. !mabi=lp64;.:../lib64:aarch64-linux-gnu mabi=lp64;
