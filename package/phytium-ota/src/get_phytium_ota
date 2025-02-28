@@ -1,0 +1,138 @@
+#!/bin/bash
+
+# Get remote update files.
+#
+# Copyright (c) 2024-2025 Phytium Technology Co., Ltd.
+#
+# # This file is licensed under the terms of the GNU General Public
+# License version 2.
+#
+# For the specific function 'detect_and_set_network', the following copyright applies:
+# Copyright (c) Authors: https://www.armbian.com/authors
+#
+# get_phytium_ota - To get remote update files through the network.
+#
+
+download_dir="/usr/local/phytium-libs"
+download_site="https://gitee.com/phytium_embedded/phytium-rogue-umlibs.git"
+dest_dir="/usr/local/phytium-ota"
+
+usage() {
+	echo "Usage: sudo $0 {all|rootfs|fitImage|uboot}"
+		echo "	Example 1: sudo $0 uboot
+				--update uboot to the latest version"
+		echo "	Example 2: sudo $0 fitImage
+				--update fitImage to the latest version"
+		echo "	Example 3: sudo $0 rootfs
+				--update rootfs to the latest version"
+		echo "	Example 4: sudo $0 all
+				--update uboot,fitImage and rootfs to the latest version"
+}
+
+# check if parameters are provided.
+if [ $# -eq 0 ]; then
+	usage
+	exit 1
+fi
+
+check_args()
+{
+	if [ "$#" -ne 1 ]; then
+		echo -e "\033[1;31mArgs number error! usage: sudo $0 {all|fitImage|uboot} {latest|v1.x}\033[0m"
+		exit 1
+	fi
+	if [[ "$1" != "all" ]] && [[ "$1" != "uboot" ]] && [[ "$1" != "fitImage"  ]] && [[ "$1" != "rootfs" ]]; then
+		echo -e "\033[1;31mError: First argument must be 'all', 'uboot', 'fitImage', or 'rootfs'.\033[0m"
+		exit 1
+	fi
+}
+
+while true; do
+	case $1 in
+		"-h" | "-help")
+			usage
+			exit
+			;;
+		*)
+			check_args $1 $2
+			break
+			;;
+	esac
+done
+
+# get kernel version
+kernel_version=$(uname -r)
+
+# unsupport rt kernel and 4.19
+if [[ $kernel_version =~ ^((5\.10\.[0-9]+))-phytium.* ]]; then
+	kernel_version="5.10"
+elif [[ $kernel_version =~ ^((6\.6\.[0-9]+))-phytium.* ]]; then
+	kernel_version="6.6"
+else
+	echo -e "\033[31munsupport kernel version: $kernel_version\033[0m"
+	exit 1
+fi
+
+detect_and_set_network() {
+	# Grab this machine's public IP address
+	PUBLIC_IP=$(curl --max-time 5 -s https://ipinfo.io/ip)
+
+	# Check if we have wireless adaptor
+	WIFI_DEVICE=$(LC_ALL=C nmcli dev status | grep " wifi " 2> /dev/null)
+
+	if [ -z "$PUBLIC_IP" ]; then
+		# ask for connecting to wireless if wifi device is found
+		if [[ -n "$WIFI_DEVICE" ]]; then
+			echo -e "Internet connection was \x1B[91mnot detected\x1B[0m."
+			echo ""
+			unset response
+			while [[ ! "${response}" =~ ^(Y|y|N|n)$ ]]; do
+				if [ -z $PRESET_CONNECT_WIRELESS ];then
+					read -r -p "Connect via wireless? [Y/n] " response
+					response=${response:-Y}
+				else
+					response=n
+				fi
+				echo "$response"
+			done
+			if [[ "${response}" =~ ^(Y|y)$ ]]; then
+				nmtui-connect
+			fi
+			echo ""
+		fi
+	fi
+	# Grab IP once again if not found
+	[[ -z "$PUBLIC_IP" && -n "$WIFI_DEVICE" ]] && PUBLIC_IP=$(curl --max-time 5 -s https://ipinfo.io/ip)
+
+	if [ -z "$PUBLIC_IP" ]; then
+		echo -e "Internet connection was \x1B[91mnot detected\x1B[0m."
+		echo "exit"
+		exit 1;
+	fi
+} # detect_and_set_network
+
+# get remote update files from gitee.
+get_update_files() {
+	rm -rf $download_dir
+	mkdir -p $download_dir
+
+	apt install -y git
+
+	git clone -b develop --depth 1 $download_site $download_dir
+	if [ "$?" != "0" ]; then
+		echo -e "\033[1;31mget remote update files failed\033[0m"
+		exit 1
+	fi
+	echo -e "\033[1;32mget remote update files success\033[0m"
+	rm -rf $dest_dir
+	cp -rf $download_dir/phytium-ota /usr/local
+} # get_update_files
+
+main() {
+	detect_and_set_network
+	get_update_files
+	$dest_dir/scripts/run_phytium_ota $1
+}
+
+main $@
+
