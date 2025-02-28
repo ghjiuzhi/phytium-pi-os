@@ -3,28 +3,18 @@ set -e
 
 latest_dir="/usr/lib/phytium/phytium-ota-latest"
 
-mem_info=$(LC_ALL=C free -w 2>/dev/null | grep "^Mem" || LC_ALL=C free | grep "^Mem")
-mem_info=$(echo $mem_info | awk '{print $2}')
-memory_total=$(( mem_info * 1024 ))
-# compare to 3GB
-if [ $memory_total -ge 3221225472 ]; then
-        mem=4GB
-else
-        mem=2GB
-fi
-
 if [ $2 = "uboot" ]; then
-	_hash=$( sha256sum "$1/$2/latest/fip-all-optee-$mem.bin" |cut -d ' ' -f 1 )
+	_hash=$( sha256sum "$1/$2/fip-all-optee-4GB.bin" |cut -d ' ' -f 1 )
 elif [ $2 = "fitImage" ]; then
-	_hash=$( sha256sum "$1/$2/latest/5.10/$2.tar" |cut -d ' ' -f 1 )
+	_hash=$( sha256sum "$1/$2/5.10/$2.tar" |cut -d ' ' -f 1 )
 elif [ $2 = "rootfs" ]; then
-	_hash=$( sha256sum "$1/$2/latest/$2.tar" |cut -d ' ' -f 1 )
+	_hash=$( sha256sum "$1/$2/$2.tar" |cut -d ' ' -f 1 )
 fi
 
 if [ ! -e "$latest_dir/$2/$2_latest.hash" ]; then
         mkdir -p $latest_dir/$2
 	if [ $2 = "uboot" ]; then
-		echo "sha256  ${_hash}  fip-all-optee-$mem.bin" > $latest_dir/$2/$2_latest.hash	
+		echo "sha256  ${_hash}  fip-all-optee-4GB.bin" > $latest_dir/$2/$2_latest.hash	
 	else
         	echo "sha256  ${_hash}  $2.tar" > $latest_dir/$2/$2_latest.hash
 	fi
@@ -40,7 +30,7 @@ if [ "${_hash}" = "${_known}" ]; then
 else
 	mkdir -p $latest_dir/$2
 	if [ $2 = "uboot" ]; then
-                echo "sha256  ${_hash}  fip-all-optee-$mem.bin" > $latest_dir/$2/$2_latest.hash
+                echo "sha256  ${_hash}  fip-all-optee-4GB.bin" > $latest_dir/$2/$2_latest.hash
         else 
                 echo "sha256  ${_hash}  $2.tar" > $latest_dir/$2/$2_latest.hash
         fi
