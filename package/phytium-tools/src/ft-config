@@ -1,0 +1,161 @@
+#!/bin/bash
+
+# Phytium phytiumpi firmware config script
+#
+# Copyright (c) 2025 Phytium Technology Co., Ltd.
+#
+#  ft-config - configure the firmware to adapt to different 
+#  hardware configurations on the phytiumpi development board.
+#
+
+fm_patch_dir="/lib/firmware/uboot-patch"
+fm_patch_hash_dir="/lib/firmware/uboot-patch-hash"
+fm_patch_check_dd_dir="/lib/firmware/uboot-patch-check-dd"
+
+usage() {
+	echo -e "Usage: \033[32msudo $0 {hw|mem|pcie} {type}\033[0m"
+	echo -e "       for \033[32mhw\033[0m, {type} can be v2 or v3. 
+				--the phytiumpi development board has v2 and v3 two hardware versions."
+	echo -e "       for \033[32mmem\033[0m, {type} can be 4g or 8g.
+				--different phytiumpi develpment board has different memory sizes."
+	echo -e "       for \033[32mpcie\033[0m, {type} can be usb2, usb3 or msata.
+				--pcie can be multiplexed for use as usb2, usb3 or msata." 
+	echo "		Example 1: sudo $0 hw v3
+				--configure firmware to adapt to v3 phytiumpi hardware."
+	echo "		Example 2: sudo $0 mem 8g
+				--configure firmware to adapt to 8g mem."
+	echo "		Example 3: sudo $0 pcie usb3
+				--configure firmware to repurpose pcie for use as usb3"
+}
+
+# check if parameters are provided.
+if [ $# -eq 0 ]; then
+	usage
+	exit 1
+fi
+
+check_args() {
+	if [ "$#" -ne 2 ]; then
+		echo -e "\033[1;31mArgs number error! usage: sudo $0 {hw|mem|pcie} {type}\033[0m"
+		exit 1
+	fi
+
+	case "$1" in
+		"hw")
+			if [[ "$2" != "v2" && "$2" != "v3" ]]; then
+				echo -e "\033[1;31mArgs error: when first argument is hw, second argument must be v2 or v3.\033[0m"
+				exit 1
+			fi
+			;;
+		"mem")
+			if [[ "$2" != "4g" && "$2" != "8g" ]]; then
+				echo -e "\033[1;31mArgs error: when first argument is mem, second argument must be 4g or 8g.\033[0m"
+				exit 1
+			fi
+			;;
+		"pcie")
+			if [[ "$2" != "usb2" && "$2" != "usb3" && "$2" != "msata" ]]; then
+				echo -e "\033[1;31mArgs error: when first argument is pcie, second argument must be usb2, usb3 or msata.\033[0m"
+				exit 1
+			fi
+			;;
+		*)
+			echo -e "\033[1;31mArgs error: first argument must be 'hw', 'mem', or 'pcie'.\033[0m"
+			exit 1
+			;;
+	esac
+}
+
+while true; do
+	case $1 in
+		"-h" | "-help")
+			usage
+			exit
+			;;
+		*)
+			check_args $1 $2 $3
+			break
+			;;
+	esac
+done
+
+# check if the dd command was successful.
+# $1: the file to be checked.
+# $2: the starting position of the file to be checked in the firmware.
+# $3: the size of the file to be checked.
+check-if-dd-success() {
+	mkdir -p $fm_patch_check_dd_dir
+	file=$(basename $1 .bin)
+	dd if=/dev/mmcblk0 of=$fm_patch_check_dd_dir/recovered_$file.bin bs=$2 skip=1 count=1
+	dd if=$fm_patch_check_dd_dir/recovered_$file.bin of=$fm_patch_check_dd_dir/final_$file.bin bs=1 count=$3
+	_hash=$(sha256sum $fm_patch_check_dd_dir/final_$file.bin | cut -d ' ' -f 1 )
+	_known=$(cat $fm_patch_hash_dir/$1.hash | cut -d ' ' -f 3 )	
+	# Do the hashes match?
+	if [ "${_hash}" = "${_known}" ]; then
+		echo -e "\033[1;32mHash verification succeeded, configuration has been updated.\033[0m" 
+	else
+		echo -e "\033[1;31mHash verification failed, configuration update encountered an error. You may need to manually update the firmware. See https://gitee.com/phytium_embedded/phytium-pi-os/wikis/phytium_ota%E4%BB%8B%E7%BB%8D%E4%B8%8E%E4%BD%BF%E7%94%A8的启动异常补救措施小节\033[0m"
+		exit 1
+	fi
+}
+
+# configure_phytiumpi_firmware
+# $1: 
+#	hw, mem or pcie
+# $2: 
+#	v2 or v3 when $1 is hw
+#	2g, 4g or 8g when $1 is mem
+#	usb2, usb3 or msata when $1 is pcie
+configure_phytiumpi_firmware() {
+	if [[ "$1" == "hw" ]]; then
+		if [[ "$2" == "v2" ]]; then
+                        check-hash $fm_patch_hash_dir/pad_set_v2.x.bin.hash $fm_patch_dir/pad_set_v2.x.bin pad_set_v2.x.bin
+			dd if=$fm_patch_dir/pad_set_v2.x.bin of=/dev/mmcblk0 bs=1000k seek=1 && sync 
+			check-if-dd-success pad_set_v2.x.bin 1000k 1088
+			systemctl disable pwm-fan.service
+		elif [[ "$2" == "v3" ]]; then
+			check-hash $fm_patch_hash_dir/pad_set_v3.bin.hash $fm_patch_dir/pad_set_v3.bin pad_set_v3.bin
+			dd if=$fm_patch_dir/pad_set_v3.bin of=/dev/mmcblk0 bs=1000k seek=1 && sync
+			check-if-dd-success pad_set_v3.bin 1000k 1088
+			systemctl enable pwm-fan.service
+		fi
+	elif [[ "$1" == "mem" ]]; then
+		if [[ "$2" == "4g" ]]; then
+			printf "\x10" | dd of=/dev/mmcblk0 bs=1 count=1 conv=notrunc bs=1 count=1 seek=1004390 && sync
+		elif [[ "$2" == "8g" ]]; then
+			printf "\x11" | dd of=/dev/mmcblk0 bs=1 count=1 conv=notrunc bs=1 count=1 seek=1004390 && sync
+		fi
+		if [ "$?" != "0" ]; then
+			echo "\033[1;31mconfigure mem failed\033[0m"
+			exit 1
+        	fi
+	elif [[ "$1" == "pcie" ]]; then
+		# preserve memory information.
+		pre_mem=$(dd if=/dev/mmcblk0 bs=1 count=1 skip=1004390 status=none | xxd -p)
+		if [[ "$2" == "usb2" ]]; then
+			check-hash $fm_patch_hash_dir/para_nvme_usb2.bin.hash $fm_patch_dir/para_nvme_usb2.bin para_nvme_usb2.bin
+			dd if=$fm_patch_dir/para_nvme_usb2.bin of=/dev/mmcblk0 bs=980k seek=1 && sync
+			check-if-dd-success para_nvme_usb2.bin 980k 1568
+		elif [[ "$2" == "usb3" ]]; then
+			check-hash $fm_patch_hash_dir/para_5g_usb3.bin.hash $fm_patch_dir/para_5g_usb3.bin para_5g_usb3.bin
+			dd if=$fm_patch_dir/para_5g_usb3.bin of=/dev/mmcblk0 bs=980k seek=1 && sync
+			check-if-dd-success para_5g_usb3.bin 980k 1568
+		elif [[ "$2" == "msata" ]]; then
+			check-hash $fm_patch_hash_dir/para_msata.bin.hash $fm_patch_dir/para_msata.bin para_msata.bin
+			dd if=$fm_patch_dir/para_msata.bin of=/dev/mmcblk0 bs=980k seek=1 && sync
+			check-if-dd-success para_msata.bin 980k 1568
+		fi	
+		# restore memory information.
+		printf "\\x$pre_mem" | dd of=/dev/mmcblk0 bs=1 count=1 conv=notrunc bs=1 count=1 seek=1004390
+	fi
+
+	echo -e "\033[1;32mConfigure phytiumpi firmware success, please power reset now\033[0m"	
+}
+
+main() {
+	configure_phytiumpi_firmware $1 $2
+}
+
+main $@
+
+
