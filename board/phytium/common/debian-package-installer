@@ -53,15 +53,11 @@ do_distrorfs_second_stage() {
 
     echo installed additional packages.
     if [ $6 = desktop ]; then
-	for pkg in task-xfce-desktop ukui-greeter; do
+	for pkg in task-xfce-desktop; do
                 DEBIAN_FRONTEND=noninteractive apt -y install $pkg || true
 	done
 	
 	rm -f /etc/systemd/system/display-manager.service
-	sed -i "s/gdm3/lightdm/" /etc/X11/default-display-manager
-	echo '[SeatDefaults]'  >> /etc/lightdm/lightdm.conf
-	echo 'greeter-session=ukui-greeter'  >> /etc/lightdm/lightdm.conf
-	echo 'user-session=xfce'  >> /etc/lightdm/lightdm.conf
 
 	echo installing desktop packages list packages: $pkglist
 	for pkg in $additional_desktop_packages_list; do
@@ -85,6 +81,10 @@ do_distrorfs_second_stage() {
         if [ -f /etc/cups/cupsd.conf ]; then
                 echo "SSLOptions MinTLS1.2" >> /etc/cups/cupsd.conf
         fi
+	
+	# set the configuration of vim 
+	echo 'set mouse-=a'  >> /root/.vimrc
+	echo 'syntax on'  >> /root/.vimrc
 
 	echo remove  packages.
 	DEBIAN_FRONTEND=noninteractive apt-get -y  remove  --purge parole || exit 1

@@ -16,6 +16,8 @@ define  PHYTIUM_DESKTOP_TOOLS_INSTALL_TARGET_CMDS
 	mkdir -p $(TARGET_DIR)/usr/share/desktop-base/profiles/xdg-config/xfce4/xfconf/xfce-perchannel-xml/
 	mkdir -p $(TARGET_DIR)/var/lib/alsa/
 	mkdir -p $(TARGET_DIR)/usr/share/alsa/ucm2/
+	mkdir -p $(TARGET_DIR)/usr/local/bin/
+	mkdir -p $(TARGET_DIR)/etc/udev/rules.d/
 	$(INSTALL) -m 777 -D $(@D)/dark.jpg $(TARGET_DIR)/usr/share/images/desktop-base/
 	$(INSTALL) -m 755 -D $(@D)/01_debian.conf $(TARGET_DIR)/usr/share/lightdm/lightdm-gtk-greeter.conf.d/
 	$(INSTALL) -m 755 -D $(@D)/xfce4-desktop.xml  $(TARGET_DIR)/usr/share/desktop-base/profiles/xdg-config/xfce4/xfconf/xfce-perchannel-xml/
@@ -24,6 +26,8 @@ define  PHYTIUM_DESKTOP_TOOLS_INSTALL_TARGET_CMDS
 	cp -rf $(@D)/phytium_pe220x-/ $(TARGET_DIR)/usr/share/alsa/ucm2/
 	$(INSTALL) -m 755 -D $(@D)/switch_to_headphone.sh  $(TARGET_DIR)/usr/bin/
 	$(INSTALL) -m 644 -D $(@D)/sound_output_device_switching.desktop $(TARGET_DIR)/usr/share/alsa/ucm2/
+	$(INSTALL) -m 755 -D $(@D)/auto_resolution.sh $(TARGET_DIR)/usr/local/bin/
+	$(INSTALL) -m 644 -D $(@D)/99-monitor-hotplug.rules $(TARGET_DIR)/etc/udev/rules.d/
 endef
 
 $(eval $(generic-package))
