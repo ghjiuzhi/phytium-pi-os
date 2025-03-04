@@ -223,11 +223,18 @@ LINUX_OVERRIDE_SRCDIR指定了一个本地的内核源码目录，这样就不�
 `$ sudo runtime_replace_bootloader.sh uboot`  
 `$ sudo runtime_replace_bootloader.sh fitImage`  
 以上三条命令分别实现了更换uboot+Image+dtb、更换uboot和更换Image+dtb的功能，要求当前目录下有fip-all.bin和fitImage文件。  
-（5）开发板运行时，如果需要远程升级uboot、Image和dtb，可以在飞腾派上执行对应脚本，用法如下：  
-`$ sudo phytium_ota all latest`  
-`$ sudo phytium_ota uboot latest`  
-`$ sudo phytium_ota fitImage latest`  
-以上三条命令通过远程分别将整个系统、uboot和Image+dtb升级到最新版本。关于phytium_ota更多信息，可以参考[phytium_ota介绍与使用](https://gitee.com/phytium_embedded/phytium-pi-os/wikis/phytium_ota%E4%BB%8B%E7%BB%8D%E4%B8%8E%E4%BD%BF%E7%94%A8)
+（5）开发板运行时，如果需要远程升级uboot、Image和dtb、rootfs，可以在飞腾派上执行对应脚本，用法如下：  
+`$ sudo get_phytium_ota all`  
+`$ sudo get_phytium_ota uboot`  
+`$ sudo get_phytium_ota fitImage`  
+`$ sudo get_phytium_ota rootfs`  
+以上四条命令通过远程分别将整个系统、uboot、Image+dtb和根文件系统升级到最新版本。关于phytium_ota更多信息，可以参考[phytium_ota介绍与使用](https://gitee.com/phytium_embedded/phytium-pi-os/wikis/phytium_ota%E4%BB%8B%E7%BB%8D%E4%B8%8E%E4%BD%BF%E7%94%A8)  
+（6）由于不同的开发板的硬件配置有所不同，对应的固件也有变化。开发板运行时，如果需要更新固件uboot的配置，可以在飞腾派上执行ft-config脚本，用法如下：  
+`$ sudo ft-config {hw|mem|pcie} {type}`  
+`$ sudo ft-config hw v3`  
+`$ sudo ft-config mem 8g`  
+`$ sudo ft-config pcie usb3`  
+上面三个例子，分别是配置固件支持硬件v3版本、设置内存为8g和设置pcie为usb3。关于phytium_ota更多信息，可以参考[飞腾派固件配置工具ft-config的介绍与使用](https://gitee.com/phytium_embedded/phytium-pi-os/wikis/%E9%A3%9E%E8%85%BE%E6%B4%BE%E5%9B%BA%E4%BB%B6%E9%85%8D%E7%BD%AE%E5%B7%A5%E5%85%B7ft-config%E7%9A%84%E4%BB%8B%E7%BB%8D%E4%B8%8E%E4%BD%BF%E7%94%A8)  
 
 # 编译内核模块
 关于如何编译内核外部模块，可参考https://www.kernel.org/doc/html/latest/kbuild/modules.html   
