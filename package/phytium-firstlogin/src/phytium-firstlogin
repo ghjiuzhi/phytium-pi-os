@@ -523,7 +523,7 @@ firmware_configure(){
 		printf "\x11" | dd of=/dev/mmcblk0 bs=1 count=1 conv=notrunc seek=1004390 && sync
 		flag=1
 	fi
-	if [[ flag == 1 ]]; then
+	if [[ "$flag" == 1 ]]; then
 		echo "the firmware has change, please power reset after desktop started."
 	fi
 	echo ""
