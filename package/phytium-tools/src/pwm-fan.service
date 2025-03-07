@@ -1,0 +1,9 @@
+[Unit]
+Description=pwm fan process
+After=network.target
+[Service]
+Type=forking
+ExecStart=/usr/bin/init_pwm_fan.sh
+User=root
+[Install]
+WantedBy=multi-user.target

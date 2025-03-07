@@ -475,6 +475,59 @@ add_user() {
 
 }
 
+fm_patch_dir="/lib/firmware/uboot-patch"
+fm_patch_hash_dir="/lib/firmware/uboot-patch-hash"
+fm_patch_check_dd_dir="/lib/firmware/uboot-patch-check-dd"
+# check if the dd command was successful.
+# $1: the file to be checked.
+# $2: the starting position of the file to be checked in the firmware.
+# $3: the size of the file to be checked.
+check-if-dd-success() {
+	mkdir -p $fm_patch_check_dd_dir
+	file=$(basename $1 .bin)
+ 	dd if=/dev/mmcblk0 of=$fm_patch_check_dd_dir/recovered_$file.bin bs=$2 skip=1 count=1
+	dd if=$fm_patch_check_dd_dir/recovered_$file.bin of=$fm_patch_check_dd_dir/final_$file.bin bs=1 count=$3
+ 	_hash=$(sha256sum $fm_patch_check_dd_dir/final_$file.bin | cut -d ' ' -f 1 )
+	_known=$(cat $fm_patch_hash_dir/$1.hash | cut -d ' ' -f 3 )
+	# Do the hashes match?
+	if [ "${_hash}" = "${_known}" ]; then
+		echo -e "\033[1;32mHash verification succeeded, configuration has been updated.\033[0m"
+	else
+		echo -e "\033[1;31mHash verification failed, configuration update encountered an error. You may need to manually update the firmware. See https://gitee.com/phytium_embedded/phytium-pi-os/wikis/phytium_ota%E4%BB%8B%E7%BB%8D%E4%B8%8E%E4%BD%BF%E7%94%A8的启动异常补救措施小节\033[0m"
+		exit 1
+	fi
+}
+firmware_configure(){
+	echo ""
+	echo -e "Configure firmware."
+	flag=0
+	unset response
+	while [[ ! "${response}" =~ ^(Y|y|N|n)$ ]]; do
+		read -r -p "Is the phytiumpi hardware version v2? [Y/n] " response
+		echo "$response"
+	done
+	if [[ "${response}" =~ ^(Y|y)$ ]]; then
+		check-hash $fm_patch_hash_dir/pad_set_v2.x.bin.hash $fm_patch_dir/pad_set_v2.x.bin pad_set_v2.x.bin
+		dd if=$fm_patch_dir/pad_set_v2.x.bin of=/dev/mmcblk0 bs=1000k seek=1 && sync
+		check-if-dd-success pad_set_v2.x.bin 1000k 1088
+		flag=1
+		systemctl disable pwm-fan.service
+	fi
+	echo ""
+	unset response
+	while [[ ! "${response}" =~ ^(Y|y|N|n)$ ]]; do
+		read -r -p "Is the memory size 8GB? [Y/n] " response
+		echo "$response"
+	done
+	if [[ "${response}" =~ ^(Y|y)$ ]]; then
+		printf "\x11" | dd of=/dev/mmcblk0 bs=1 count=1 conv=notrunc seek=1004390 && sync
+		flag=1
+	fi
+	if [[ flag == 1 ]]; then
+		echo "the firmware has change, please power reset after desktop started."
+	fi
+	echo ""
+}
 if [[ -f /root/.not_logged_in_yet && -n $(tty) ]]; then
 	do_firstrun_automated_network_configuration
 
@@ -608,6 +661,11 @@ if [[ -f /root/.not_logged_in_yet && -n $(tty) ]]; then
 		trap - INT TERM EXIT
 		rm /root/.desktop_firstlogin
 	fi
+
+	# ask user to configure firmware
+	trap '' 2
+	firmware_configure
+	trap - INT TERM EXIT
 
 	if [[ ${USER_SHELL} == zsh ]]; then
 		printf "\nYou selected \e[0;91mZSH\x1B[0m as your default shell. If you want to use it right away, please logout and login! \n\n"
