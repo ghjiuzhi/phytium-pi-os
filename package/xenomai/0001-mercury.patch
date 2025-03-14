@@ -1,0 +1,107 @@
+diff -Nur xenomai-v3.3/lib/boilerplate/setup.c xenomai-v3.3-mercury/lib/boilerplate/setup.c
+--- xenomai-v3.3/lib/boilerplate/setup.c	2024-10-22 00:27:33.000000000 +0800
++++ xenomai-v3.3-mercury/lib/boilerplate/setup.c	2025-03-14 11:15:23.058291260 +0800
+@@ -32,6 +32,7 @@
+ #include <xeno_config.h>
+ #include <boilerplate/lock.h>
+ #include <boilerplate/ancillaries.h>
++#include <sys/mman.h>
+ #include <xenomai/init.h>
+ 
+ struct base_setup_data __base_setup_data = {
+diff -Nur xenomai-v3.3/lib/copperplate/internal.c xenomai-v3.3-mercury/lib/copperplate/internal.c
+--- xenomai-v3.3/lib/copperplate/internal.c	2024-10-22 00:27:33.000000000 +0800
++++ xenomai-v3.3-mercury/lib/copperplate/internal.c	2025-03-14 11:16:15.375803540 +0800
+@@ -25,7 +25,7 @@
+ #include <signal.h>
+ #include <errno.h>
+ #include <limits.h>
+-
++#include <sys/syscall.h>
+ #include <boilerplate/ancillaries.h>
+ #include <copperplate/clockobj.h>
+ #include <copperplate/threadobj.h>
+diff -Nur xenomai-v3.3/testsuite/gpiobench/gpiobench.c xenomai-v3.3-mercury/testsuite/gpiobench/gpiobench.c
+--- xenomai-v3.3/testsuite/gpiobench/gpiobench.c	2024-10-22 00:27:33.000000000 +0800
++++ xenomai-v3.3-mercury/testsuite/gpiobench/gpiobench.c	2025-03-14 11:10:41.586603280 +0800
+@@ -34,6 +34,7 @@
+ #include <rtdm/gpio.h>
+ #include <boilerplate/trace.h>
+ #include <sys/mman.h>
++#include <stdarg.h>
+ #include <getopt.h>
+ 
+ #define NS_PER_MS (1000000)
+diff -Nur xenomai-v3.3/testsuite/smokey/alchemytests/Makefile.am xenomai-v3.3-mercury/testsuite/smokey/alchemytests/Makefile.am
+--- xenomai-v3.3/testsuite/smokey/alchemytests/Makefile.am	2024-10-22 00:27:33.000000000 +0800
++++ xenomai-v3.3-mercury/testsuite/smokey/alchemytests/Makefile.am	2025-03-14 11:11:16.205539420 +0800
+@@ -21,7 +21,6 @@
+ 		alchemytests_mq3	\
+ 		alchemytests_mutex1	\
+ 		alchemytests_mutex2	\
+-		alchemytests_pipe1	\
+ 		alchemytests_sem1	\
+ 		alchemytests_sem2	\
+ 		alchemytests_task1	\
+@@ -35,6 +34,10 @@
+ 		alchemytests_task9	\
+ 		alchemytests_task10	\
+ 		alchemytests_task11
++if XENO_COBALT
++test_PROGRAMS +=			\
++		alchemytests_pipe1
++endif
+ 
+ alchemycppflags =			\
+ 	$(XENO_USER_CFLAGS)		\
+@@ -75,10 +78,6 @@
+ alchemytests_mutex2_CPPFLAGS = $(alchemycppflags)
+ alchemytests_mutex2_LDADD = $(alchemyldadd)
+ alchemytests_mutex2_LDFLAGS = @XENO_AUTOINIT_LDFLAGS@
+-alchemytests_pipe1_SOURCES = pipe-1.c
+-alchemytests_pipe1_CPPFLAGS = $(alchemycppflags)
+-alchemytests_pipe1_LDADD = $(alchemyldadd)
+-alchemytests_pipe1_LDFLAGS = @XENO_AUTOINIT_LDFLAGS@
+ alchemytests_mq1_SOURCES = mq-1.c
+ alchemytests_mq1_CPPFLAGS = $(alchemycppflags)
+ alchemytests_mq1_LDADD = $(alchemyldadd)
+@@ -143,3 +142,9 @@
+ alchemytests_task11_CPPFLAGS = $(alchemycppflags)
+ alchemytests_task11_LDADD = $(alchemyldadd)
+ alchemytests_task11_LDFLAGS = @XENO_AUTOINIT_LDFLAGS@
++if XENO_COBALT
++alchemytests_pipe1_SOURCES = pipe-1.c
++alchemytests_pipe1_CPPFLAGS = $(alchemycppflags)
++alchemytests_pipe1_LDADD = $(alchemyldadd)
++alchemytests_pipe1_LDFLAGS = @XENO_AUTOINIT_LDFLAGS@
++endif
+diff -Nur xenomai-v3.3/testsuite/smokey/alchemytests/alchemytests.c xenomai-v3.3-mercury/testsuite/smokey/alchemytests/alchemytests.c
+--- xenomai-v3.3/testsuite/smokey/alchemytests/alchemytests.c	2024-10-22 00:27:33.000000000 +0800
++++ xenomai-v3.3-mercury/testsuite/smokey/alchemytests/alchemytests.c	2025-03-14 11:11:22.755236760 +0800
+@@ -1,4 +1,5 @@
+ // SPDX-License-Identifier: GPL-2.0
++#include <stdio.h>
+ #include <string.h>
+ #include <stdlib.h>
+ #include <smokey/smokey.h>
+diff -Nur xenomai-v3.3/testsuite/smokey/alchemytests/task-11.c xenomai-v3.3-mercury/testsuite/smokey/alchemytests/task-11.c
+--- xenomai-v3.3/testsuite/smokey/alchemytests/task-11.c	2024-10-22 00:27:33.000000000 +0800
++++ xenomai-v3.3-mercury/testsuite/smokey/alchemytests/task-11.c	2025-03-14 11:11:30.892819240 +0800
+@@ -1,5 +1,6 @@
+ // SPDX-License-Identifier: GPL-2.0
+ #include <stdio.h>
++#include <stdbool.h>
+ #include <stdlib.h>
+ #include <copperplate/traceobj.h>
+ #include <alchemy/task.h>
+diff -Nur xenomai-v3.3/testsuite/smokey/alchemytests/task-2.c xenomai-v3.3-mercury/testsuite/smokey/alchemytests/task-2.c
+--- xenomai-v3.3/testsuite/smokey/alchemytests/task-2.c	2024-10-22 00:27:33.000000000 +0800
++++ xenomai-v3.3-mercury/testsuite/smokey/alchemytests/task-2.c	2025-03-14 11:11:38.029262840 +0800
+@@ -2,6 +2,7 @@
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <copperplate/traceobj.h>
++#include <boilerplate/atomic.h>
+ #include <alchemy/task.h>
+ #include <alchemy/sem.h>
+ 
