@@ -47,10 +47,9 @@ define JAILHOUSE_INSTALL_HELPER_SCRIPTS
 		install --no-compile \
 		$(PKG_PYTHON_SETUPTOOLS_INSTALL_OPTS) \
 		--root=$(TARGET_DIR)
-	$(if $(BR2_ROOTFS_SKELETON_DEBIAN_BOOKWORM), \
-		mkdir -p $(TARGET_DIR)/usr/local/lib/python3.11/dist-packages && \
-		mv $(TARGET_DIR)/usr/lib/python3.11/site-packages/pyjailhouse $(TARGET_DIR)/usr/local/lib/python3.11/dist-packages && \
-		mv $(TARGET_DIR)/usr/lib/python3.11/site-packages/pyjailhouse-0.12-py3.11.egg-info $(TARGET_DIR)/usr/local/lib/python3.11/dist-packages/pyjailhouse-0.12-py3.11.egg-info)
+	$(if $(BR2_ROOTFS_SKELETON_CUSTOM), \
+		mkdir -p $(TARGET_DIR)/usr/lib/python3/dist-packages && \
+		echo "/usr/lib/python$(PYTHON3_VERSION_MAJOR)/site-packages" > $(TARGET_DIR)/usr/lib/python3/dist-packages/pyjailhouse.pth)
 endef
 endif
 
