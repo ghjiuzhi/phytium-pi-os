@@ -4,8 +4,9 @@
 #
 ################################################################################
 
-JAILHOUSE_VERSION = e57d1eff6d55aeed5f977fe4e2acfb6ccbdd7560
-JAILHOUSE_SITE = $(call github,siemens,jailhouse,$(JAILHOUSE_VERSION))
+JAILHOUSE_VERSION = 7c80882965c632e1123cba4fd1d13d1114f12965
+JAILHOUSE_SITE = https://gitee.com/phytium_embedded/phytium-jailhouse.git
+JAILHOUSE_SITE_METHOD = git
 JAILHOUSE_LICENSE = GPL-2.0
 JAILHOUSE_LICENSE_FILES = COPYING
 JAILHOUSE_DEPENDENCIES = \
@@ -16,7 +17,8 @@ JAILHOUSE_MAKE_OPTS = \
 	ARCH="$(KERNEL_ARCH)" \
 	KDIR="$(LINUX_DIR)" \
 	DESTDIR="$(TARGET_DIR)" \
-	prefix=/usr
+	prefix=/usr \
+	INSTALL_MOD_DIR="jailhouse"
 
 ifeq ($(BR2_PACKAGE_JAILHOUSE_HELPER_SCRIPTS),y)
 JAILHOUSE_DEPENDENCIES += \
@@ -33,36 +35,43 @@ endif
 
 ifeq ($(BR2_PACKAGE_JAILHOUSE_HELPER_SCRIPTS),y)
 define JAILHOUSE_BUILD_HELPER_SCRIPTS
-	cd $(@D) && \
+	cd $(@D)/src/jailhouse && \
 	$(PKG_PYTHON_SETUPTOOLS_ENV) \
 	$(HOST_DIR)/bin/python setup.py \
 		build
 endef
 define JAILHOUSE_INSTALL_HELPER_SCRIPTS
-	cd $(@D) && \
+	cd $(@D)/src/jailhouse && \
 	$(PKG_PYTHON_SETUPTOOLS_ENV) \
 	$(HOST_DIR)/bin/python setup.py \
 		install --no-compile \
 		$(PKG_PYTHON_SETUPTOOLS_INSTALL_OPTS) \
-		--root=$(TARGET_DIR))
+		--root=$(TARGET_DIR)
+	$(if $(BR2_ROOTFS_SKELETON_DEBIAN_BOOKWORM), \
+		mkdir -p $(TARGET_DIR)/usr/local/lib/python3.11/dist-packages && \
+		mv $(TARGET_DIR)/usr/lib/python3.11/site-packages/pyjailhouse $(TARGET_DIR)/usr/local/lib/python3.11/dist-packages && \
+		mv $(TARGET_DIR)/usr/lib/python3.11/site-packages/pyjailhouse-0.12-py3.11.egg-info $(TARGET_DIR)/usr/local/lib/python3.11/dist-packages/pyjailhouse-0.12-py3.11.egg-info)
 endef
 endif
 
 define JAILHOUSE_BUILD_CMDS
-	$(TARGET_MAKE_ENV) $(MAKE) $(JAILHOUSE_MAKE_OPTS) -C $(@D)
+	$(TARGET_MAKE_ENV) $(MAKE) $(JAILHOUSE_MAKE_OPTS) -C $(@D)/src/jailhouse
 
 	$(JAILHOUSE_BUILD_HELPER_SCRIPTS)
 endef
 
 define JAILHOUSE_INSTALL_TARGET_CMDS
-	$(TARGET_MAKE_ENV) $(MAKE) $(JAILHOUSE_MAKE_OPTS) -C $(@D) modules_install firmware_install tool_inmates_install
-	$(TARGET_MAKE_ENV) $(MAKE) $(JAILHOUSE_MAKE_OPTS) -C $(@D)/tools src=$(@D)/tools install
+	$(TARGET_MAKE_ENV) $(MAKE) $(JAILHOUSE_MAKE_OPTS) -C $(@D)/src/jailhouse modules_install firmware_install tool_inmates_install
+	$(TARGET_MAKE_ENV) $(MAKE) $(JAILHOUSE_MAKE_OPTS) -C $(@D)/src/jailhouse/tools src=$(@D)/src/jailhouse/tools install
 
 	$(INSTALL) -d -m 0755 $(TARGET_DIR)/etc/jailhouse
-	$(INSTALL) -D -m 0644 $(@D)/configs/*/*.cell $(TARGET_DIR)/etc/jailhouse
+	$(INSTALL) -D -m 0644 $(@D)/src/jailhouse/configs/*/*.cell $(TARGET_DIR)/etc/jailhouse
 
 	$(INSTALL) -d -m 0755 $(TARGET_DIR)/usr/libexec/jailhouse/demos
-	$(INSTALL) -D -m 0755 $(@D)/inmates/demos/*/*.bin $(TARGET_DIR)/usr/libexec/jailhouse/demos
+	$(INSTALL) -D -m 0755 $(@D)/src/jailhouse/inmates/demos/*/*.bin $(TARGET_DIR)/usr/libexec/jailhouse/demos
+
+	$(INSTALL) -d -m 0755 $(TARGET_DIR)/usr/libexec/jailhouse/dtb
+	$(INSTALL) -D -m 0644 $(@D)/src/jailhouse/configs/arm64/dts/*.dtb $(TARGET_DIR)/usr/libexec/jailhouse/dtb
 
 	$(JAILHOUSE_INSTALL_HELPER_SCRIPTS)
 endef
