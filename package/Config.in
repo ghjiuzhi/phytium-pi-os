@@ -472,6 +472,7 @@ menu "Firmware"
         source "package/phyuboot/Config.in"
         source "package/phytium-tools/Config.in"
 	source "package/rpmsg-demo/Config.in"
+	source "package/phytium-standalone/Config.in"
 endmenu
 	source "package/18xx-ti-utils/Config.in"
 	source "package/a10disp/Config.in"
