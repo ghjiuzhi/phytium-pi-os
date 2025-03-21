@@ -471,6 +471,7 @@ menu "Firmware"
 	source "package/zd1211-firmware/Config.in"
         source "package/phyuboot/Config.in"
         source "package/phytium-tools/Config.in"
+	source "package/rpmsg-demo/Config.in"
 endmenu
 	source "package/18xx-ti-utils/Config.in"
 	source "package/a10disp/Config.in"
