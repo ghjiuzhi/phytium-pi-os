@@ -94,7 +94,7 @@ check-if-dd-success() {
 	if [ "${_hash}" = "${_known}" ]; then
 		echo -e "\033[1;32mHash verification succeeded, configuration has been updated.\033[0m" 
 	else
-		echo -e "\033[1;31mHash verification failed, configuration update encountered an error. You may need to manually update the firmware. See https://gitee.com/phytium_embedded/phytium-pi-os/wikis/phytium_ota%E4%BB%8B%E7%BB%8D%E4%B8%8E%E4%BD%BF%E7%94%A8的启动异常补救措施小节\033[0m"
+		echo -e "\033[1;31mHash verification failed, configuration update encountered an error. You may need to manually update the firmware. See https://gitee.com/phytium_embedded/phytium-pi-os/wikis/%E9%A3%9E%E8%85%BE%E6%B4%BE%E5%9B%BA%E4%BB%B6%E9%85%8D%E7%BD%AE%E5%B7%A5%E5%85%B7ft-config%E7%9A%84%E4%BB%8B%E7%BB%8D%E4%B8%8E%E4%BD%BF%E7%94%A8的启动异常补救措施小节\033[0m"
 		exit 1
 	fi
 }
@@ -121,9 +121,9 @@ configure_phytiumpi_firmware() {
 		fi
 	elif [[ "$1" == "mem" ]]; then
 		if [[ "$2" == "4g" ]]; then
-			printf "\x10" | dd of=/dev/mmcblk0 bs=1 count=1 conv=notrunc bs=1 count=1 seek=1004390 && sync
+			printf "\x10" | dd of=/dev/mmcblk0 bs=1 count=1 conv=notrunc seek=1004390 && sync
 		elif [[ "$2" == "8g" ]]; then
-			printf "\x11" | dd of=/dev/mmcblk0 bs=1 count=1 conv=notrunc bs=1 count=1 seek=1004390 && sync
+			printf "\x11" | dd of=/dev/mmcblk0 bs=1 count=1 conv=notrunc seek=1004390 && sync
 		fi
 		if [ "$?" != "0" ]; then
 			echo "\033[1;31mconfigure mem failed\033[0m"
@@ -146,7 +146,7 @@ configure_phytiumpi_firmware() {
 			check-if-dd-success para_msata.bin 980k 1568
 		fi	
 		# restore memory information.
-		printf "\\x$pre_mem" | dd of=/dev/mmcblk0 bs=1 count=1 conv=notrunc bs=1 count=1 seek=1004390
+		printf "\\x$pre_mem" | dd of=/dev/mmcblk0 bs=1 count=1 conv=notrunc seek=1004390
 	fi
 
 	echo -e "\033[1;32mConfigure phytiumpi firmware success, please power reset now\033[0m"	
