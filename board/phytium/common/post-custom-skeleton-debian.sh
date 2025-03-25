@@ -136,7 +136,7 @@ setup_distribution_info () {
         echo DISTRIB_ID=Phytium > $tgtfile
         echo DISTRIB_RELEASE=1.0 >> $tgtfile
         echo DISTRIB_CODENAME=1.0 >> $tgtfile
-        echo 'DISTRIB_DESCRIPTION="Phytium Pi OS V2.0"' >> $tgtfile
+        echo 'DISTRIB_DESCRIPTION="Phytium Pi OS V2.1"' >> $tgtfile
 
         tgtfile=$RFSDIR/etc/update-motd.d/00-header
         echo '#!/bin/sh' > $tgtfile
@@ -202,7 +202,7 @@ debian_distro()
 main()
 {
 	# $1 - the current rootfs directory, skeleton-custom or target
-	rm -rf $1/*
+	sudo rm -rf $1/*
 
 	# run first stage do_distrorfs_first_stage arm64 ${1} ubuntu-additional_packages_list focal ubuntu
 	do_distrorfs_first_stage $(arch_type) ${1} debian-additional_packages_list $(debian_distro) debian $(plat_name) $(full_rtf)

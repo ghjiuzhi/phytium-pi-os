@@ -97,6 +97,85 @@ defconfig默认不编译Phytium-optee，如果需要编译Phytium-optee请执行
 生成的根文件系统、内核、TEE OS位于output/images目录。  
 后续部署及使用方法，请参考`https://gitee.com/phytium_embedded/phytium-embedded-docs/tree/master/optee`
 
+### 支持xenomai
+本项目还支持编译xenomai，关于xenomai的信息请参考：`https://gitee.com/phytium_embedded/linux-kernel-xenomai`  
+支持将xenomai内核及用户态的库、工具编译安装到debian系统上。如果需要编译xenomai请执行：  
+（1）使用phytiumpi_defconfig或者phytiumpi_desktop_defconfig作为基础配置项，合并支持xenomai的配置：  
+`$ ./support/kconfig/merge_config.sh configs/phytiumpi_xxx_defconfig configs/phytiumpi_xenomai_xxx.config`  
+`phytiumpi_xenomai_xxx.config`为以下配置片段文件之一：  
+```
+phytiumpi_xenomai_cobalt_6.6.config  （xenomai cobalt 6.6内核+xenomai-v3.3.tar.gz"）
+phytiumpi_xenomai_mercury_6.6.config  （linux 6.6 rt内核+xenomai-v3.3.tar.gz）
+```
+（2）编译  
+`$ make`  
+（3）镜像的输出位置  
+生成的根文件系统、内核、sdcard.img 镜像位于output/images目录。  
+（4）文件的安装路径  
+xenomai用户态的库、工具被安装到根文件系统的/usr/xenomai目录。  
+关于xenomai的启动及测试工具等更多信息，请参考`https://gitee.com/phytium_embedded/phytium-embedded-docs/tree/master/linux/xenomai`  
+
+### 支持ethercat
+本项目还支持编译ethercat，关于ethercat的信息请参考：`https://gitee.com/phytium_embedded/ether-cat`  
+支持将ethercat驱动及用户态的库、工具编译安装到debian系统上，ethercat支持linux 6.6 rt和xenomai cobalt 6.6内核。如果需要编译ethercat请执行:  
+（1）使用phytiumpi_defconfig或者phytiumpi_desktop_defconfig作为基础配置项，合并支持rt内核，及ethercat的配置：  
+`./support/kconfig/merge_config.sh configs/phytiumpi_xxx_defconfig configs/phytiumpi_linux_6.6_rt.config configs/phytiumpi_ethercat.config`  
+或者合并支持xenomai内核：  
+`./support/kconfig/merge_config.sh configs/phytiumpi_xxx_defconfig configs/phytiumpi_xenomai_cobalt_6.6.config configs/phytiumpi_ethercat.config`  
+（2）编译  
+`$ make`  
+（3）镜像的输出位置  
+生成的根文件系统、内核、img 镜像位于output/images目录。  
+（4）文件的安装路径  
+将ethercat的驱动模块安装到根文件系统的/lib/modules/version/ethercat/目录，并且通过将ec_macb加入/etc/modprobe.d/blacklist.conf
+黑名单的方式，使得开机时不自动加载ec_macb模块，而是让用户手动加载。  
+ethercat用户态的库、工具被安装到根文件系统：  
+配置文件安装到/etc，其它内容分别被安装到/usr目录下的bin，include，lib，sbin，share。  
+关于ethercat的使用方法等更多信息，请参考`https://gitee.com/phytium_embedded/phytium-embedded-docs/tree/master/linux/ethercat`  
+
+### 支持jailhouse
+本项目还支持编译jailhouse，关于jailhouse的信息请参考：`https://gitee.com/phytium_embedded/phytium-jailhouse`  
+支持将jailhouse编译安装到debian系统上，如果需要编译jailhouse请执行：  
+（1）使用phytiumpi_defconfig或者phytiumpi_desktop_defconfig作为基础配置项，合并支持jailhouse的配置：  
+`./support/kconfig/merge_config.sh configs/phytiumpi_xxx_defconfig configs/phytiumpi_jailhouse.config`    
+（2）编译  
+`$ make`  
+（3）镜像的输出位置  
+生成的根文件系统、内核、img 镜像位于output/images目录。  
+（4）文件的安装路径  
+jailhouse相关的文件被安装到根文件系统：  
+```
+按照Makefile中的规则，
+将jailhouse的驱动jailhouse.ko安装到/lib/modules/version/jailhouse/driver；
+jailhouse.bin安装到/lib/firmware；
+linux-loader.bin安装到/usr/libexec/jailhouse；
+jailhouse和ivshmem-demo安装到/usr/sbin；
+python helper脚本安装到/usr/libexec/jailhouse；
+jailhouse-config-collect.tmpl和root-cell-config.c.tmpl安装到/usr/share/jailhouse；
+jailhouse-completion.bash安装到/usr/share/bash-completion/completions/并改名为jailhouse；
+另外，还将configs/*/*.cell安装到/etc/jailhouse；
+inmates/demos/*/*.bin安装到/usr/libexec/jailhouse/demos；
+configs/arm64/dts/*.dtb安装到/usr/libexec/jailhouse/dtb；
+pyjailhouse安装到/usr/lib/python3.11/site-packages，
+通过/usr/lib/python3/dist-packages/pyjailhouse.pth文件，将pyjailhouse模块添加到python模块的搜索路径。
+```
+关于jailhouse的使用方法等更多信息，请参考`https://gitee.com/phytium_embedded/phytium-jailhouse/blob/master/Readme.md`  
+
+### 支持openamp
+本项目还支持编译openamp，编译OpenAMP裸跑二进制镜像请参考：`https://gitee.com/phytium_embedded/phytium-standalone-sdk`，编译OpenAMP FreeRTOS二进制镜像请参考：`https://gitee.com/phytium_embedded/phytium-free-rtos-sdk`  
+支持将openamp二进制镜像、用户空间测试程序安装到debian系统上，openamp只支持linux 6.6内核。如果需要编译openamp请执行：  
+（1）使用phytiumpi_defconfig或者phytiumpi_desktop_defconfig作为基础配置项，合并支持openamp的配置：  
+`./support/kconfig/merge_config.sh configs/phytiumpi_xxx_defconfig configs/openamp_xxx.config`  
+其中，`openamp_xxx.config`为`openamp_standalone.config`或`openamp_free_rtos.config`。  
+（2）编译  
+`$ make`  
+（3）镜像的输出位置  
+生成的根文件系统、内核、sdcard.img 镜像位于output/images目录。  
+（4）文件的安装路径  
+将openamp二进制镜像、用户空间测试程序安装到根文件系统：  
+openamp_core0.elf安装到/lib/firmware，用户空间测试程序安装到/usr/bin。  
+关于openamp的使用方法等更多信息，请参考`https://gitee.com/phytium_embedded/phytium-embedded-docs/tree/master/open-amp`  
+
 ## 清理编译结果
 （1）`$ make clean`  
 删除所有编译结果，包括output目录下的所有内容。当编译完一个文件系统后，编译另一个文件系统前，需要执行此命令。  
@@ -150,18 +229,24 @@ LINUX_OVERRIDE_SRCDIR指定了一个本地的内核源码目录，这样就不�
 如果编译的是phytiumpi_desktop_defconfig，使用第一条命令；  
 如果编译的是phytiumpi_defconfig，使用第二条命令。  
 （2）SD卡接到开发板，启动开发板电源，启动文件系统  
- (3）开发板第一次启动时，系统首先运行phytium-firstlogin程序。该程序的主要功能包括设置root用户密码、创建普通用户、连接网络、设置区域和设置语言环境等。详细见[phytium-firstlogin介绍与使用
-](https://gitee.com/phytium_embedded/phytium-pi-os/wikis/phytium-firstlogin%E4%BB%8B%E7%BB%8D%E4%B8%8E%E4%BD%BF%E7%94%A8)   
+ (3）开发板第一次启动时，系统首先运行phytium-firstlogin程序。该程序的主要功能包括设置root用户密码、创建普通用户、连接网络、设置区域和设置语言环境、配置固件等。详细见[phytium-firstlogin介绍与使用](https://gitee.com/phytium_embedded/phytium-pi-os/wikis/phytium-firstlogin%E4%BB%8B%E7%BB%8D%E4%B8%8E%E4%BD%BF%E7%94%A8)   
 （4）开发板运行时，如果需要更换uboot、Image和dtb，可以在飞腾派上执行对应脚本，用法如下：  
 `$ sudo runtime_replace_bootloader.sh all`  
 `$ sudo runtime_replace_bootloader.sh uboot`  
 `$ sudo runtime_replace_bootloader.sh fitImage`  
 以上三条命令分别实现了更换uboot+Image+dtb、更换uboot和更换Image+dtb的功能，要求当前目录下有fip-all.bin和fitImage文件。  
-（5）开发板运行时，如果需要远程升级uboot、Image和dtb，可以在飞腾派上执行对应脚本，用法如下：  
-`$ sudo phytium_ota all latest`  
-`$ sudo phytium_ota uboot latest`  
-`$ sudo phytium_ota fitImage latest`  
-以上三条命令通过远程分别将uboot+Image+dtb、uboot和Image+dtb升级到最新版本。   
+（5）开发板运行时，如果需要远程升级uboot、Image和dtb、rootfs，可以在飞腾派上执行对应脚本，用法如下：  
+`$ sudo get_phytium_ota all`  
+`$ sudo get_phytium_ota uboot`  
+`$ sudo get_phytium_ota fitImage`  
+`$ sudo get_phytium_ota rootfs`  
+以上四条命令通过远程分别将整个系统、uboot、Image+dtb和根文件系统升级到最新版本。关于phytium_ota更多信息，可以参考[phytium_ota介绍与使用](https://gitee.com/phytium_embedded/phytium-pi-os/wikis/phytium_ota%E4%BB%8B%E7%BB%8D%E4%B8%8E%E4%BD%BF%E7%94%A8)  
+（6）由于不同的开发板的硬件配置有所不同，对应的固件也有变化。开发板运行时，如果需要更新固件uboot的配置，可以在飞腾派上执行ft-config脚本，用法和示例如下：  
+`$ sudo ft-config {hw|mem|pcie} {type}`  
+`$ sudo ft-config hw v3`  
+`$ sudo ft-config mem 8g`  
+`$ sudo ft-config pcie usb3`  
+上面三个例子，分别是配置固件支持硬件v3版本、设置内存为8g和设置pcie为usb3。关于ft-config更多信息，可以参考[飞腾派固件配置工具ft-config的介绍与使用](https://gitee.com/phytium_embedded/phytium-pi-os/wikis/%E9%A3%9E%E8%85%BE%E6%B4%BE%E5%9B%BA%E4%BB%B6%E9%85%8D%E7%BD%AE%E5%B7%A5%E5%85%B7ft-config%E7%9A%84%E4%BB%8B%E7%BB%8D%E4%B8%8E%E4%BD%BF%E7%94%A8)  
 
 # 编译内核模块
 关于如何编译内核外部模块，可参考https://www.kernel.org/doc/html/latest/kbuild/modules.html  

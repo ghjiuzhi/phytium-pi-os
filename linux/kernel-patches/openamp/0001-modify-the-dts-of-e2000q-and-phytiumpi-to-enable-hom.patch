@@ -1,0 +1,156 @@
+From fe8617114dbc507141e956ca75b606d07bdb3376 Mon Sep 17 00:00:00 2001
+From: weishanshan1084 <weishanshan1084@phytium.com.cn>
+Date: Thu, 20 Mar 2025 15:06:08 +0800
+Subject: [PATCH] modify the dts of e2000q and phytiumpi to enable homo_rproc
+
+Signed-off-by: weishanshan1084 <weishanshan1084@phytium.com.cn>
+---
+ .../boot/dts/phytium/pe2204-come-board.dts    |  4 ++++
+ .../dts/phytium/pe2204-demo-ddr4-local.dts    |  4 ++++
+ .../boot/dts/phytium/pe2204-demo-ddr4.dts     |  4 ++++
+ .../boot/dts/phytium/pe2204-edu-board.dts     |  4 ++++
+ .../boot/dts/phytium/pe2204-hanwei-board.dts  |  4 ++++
+ .../boot/dts/phytium/pe2204-miniitx-board.dts |  4 ++++
+ .../boot/dts/phytium/pe2204-vpx-board.dts     |  4 ++++
+ arch/arm64/boot/dts/phytium/pe220x.dtsi       | 22 +++++++++++++++++++
+ .../boot/dts/phytium/phytiumpi_firefly.dts    |  4 ++++
+ 9 files changed, 54 insertions(+)
+
+diff --git a/arch/arm64/boot/dts/phytium/pe2204-come-board.dts b/arch/arm64/boot/dts/phytium/pe2204-come-board.dts
+index e87b26078224..b74613824b39 100644
+--- a/arch/arm64/boot/dts/phytium/pe2204-come-board.dts
++++ b/arch/arm64/boot/dts/phytium/pe2204-come-board.dts
+@@ -266,3 +266,7 @@ &pwm1 {
+ &vpu0 {
+     status = "okay";
+ };
++
++&homo_rproc {
++	status = "okay";
++};
+diff --git a/arch/arm64/boot/dts/phytium/pe2204-demo-ddr4-local.dts b/arch/arm64/boot/dts/phytium/pe2204-demo-ddr4-local.dts
+index 402d07735b86..57cbeea3163d 100644
+--- a/arch/arm64/boot/dts/phytium/pe2204-demo-ddr4-local.dts
++++ b/arch/arm64/boot/dts/phytium/pe2204-demo-ddr4-local.dts
+@@ -164,3 +164,7 @@ &dc0 {
+ &vpu0 {
+     status = "okay";
+ };
++
++&homo_rproc {
++	status = "okay";
++};
+diff --git a/arch/arm64/boot/dts/phytium/pe2204-demo-ddr4.dts b/arch/arm64/boot/dts/phytium/pe2204-demo-ddr4.dts
+index c12eb5810524..cd3c6474d184 100644
+--- a/arch/arm64/boot/dts/phytium/pe2204-demo-ddr4.dts
++++ b/arch/arm64/boot/dts/phytium/pe2204-demo-ddr4.dts
+@@ -234,3 +234,7 @@ &pmdk_dp {
+ &vpu0 {
+     status = "okay";
+ };
++
++&homo_rproc {
++	status = "okay";
++};
+diff --git a/arch/arm64/boot/dts/phytium/pe2204-edu-board.dts b/arch/arm64/boot/dts/phytium/pe2204-edu-board.dts
+index 7a47cbc375a2..f92ea3337abd 100644
+--- a/arch/arm64/boot/dts/phytium/pe2204-edu-board.dts
++++ b/arch/arm64/boot/dts/phytium/pe2204-edu-board.dts
+@@ -345,3 +345,7 @@ &keypad {
+ 					0x03030044 /*KEY_44*/>;
+ 	status = "okay";
+ };
++
++&homo_rproc {
++	status = "okay";
++};
+diff --git a/arch/arm64/boot/dts/phytium/pe2204-hanwei-board.dts b/arch/arm64/boot/dts/phytium/pe2204-hanwei-board.dts
+index d9e1eae59d98..ebe40f6d7b6f 100644
+--- a/arch/arm64/boot/dts/phytium/pe2204-hanwei-board.dts
++++ b/arch/arm64/boot/dts/phytium/pe2204-hanwei-board.dts
+@@ -216,3 +216,7 @@ &gpio5 {
+ &vpu0 {
+     status = "okay";
+ };
++
++&homo_rproc {
++	status = "okay";
++};
+diff --git a/arch/arm64/boot/dts/phytium/pe2204-miniitx-board.dts b/arch/arm64/boot/dts/phytium/pe2204-miniitx-board.dts
+index 2513b7b5e21a..12a73cc24984 100644
+--- a/arch/arm64/boot/dts/phytium/pe2204-miniitx-board.dts
++++ b/arch/arm64/boot/dts/phytium/pe2204-miniitx-board.dts
+@@ -341,3 +341,7 @@ &rng0 {
+ &vpu0 {
+ 	status = "okay";
+ };
++
++&homo_rproc {
++	status = "okay";
++};
+diff --git a/arch/arm64/boot/dts/phytium/pe2204-vpx-board.dts b/arch/arm64/boot/dts/phytium/pe2204-vpx-board.dts
+index 22c3c4395b9b..4396a6d3d9f1 100644
+--- a/arch/arm64/boot/dts/phytium/pe2204-vpx-board.dts
++++ b/arch/arm64/boot/dts/phytium/pe2204-vpx-board.dts
+@@ -323,3 +323,7 @@ &rng0 {
+ &vpu0 {
+     status = "okay";
+ };
++
++&homo_rproc {
++	status = "okay";
++};
+diff --git a/arch/arm64/boot/dts/phytium/pe220x.dtsi b/arch/arm64/boot/dts/phytium/pe220x.dtsi
+index 40d952a1a49b..83cfc31d3c6c 100644
+--- a/arch/arm64/boot/dts/phytium/pe220x.dtsi
++++ b/arch/arm64/boot/dts/phytium/pe220x.dtsi
+@@ -20,6 +20,16 @@ aliases {
+ 		serial3 = &uart3;
+ 	};
+ 
++	reserved-memory {
++		#address-cells = <0x2>;
++		#size-cells = <0x2>;
++		ranges;
++		rproc0: rproc0@b0100000 {
++			no-map;
++			reg = <0x0 0xb0100000 0x0 0x19900000>;
++		};
++	};
++
+ 	psci {
+ 		compatible   = "arm,psci-1.0";
+ 		method       = "smc";
+@@ -1015,5 +1025,17 @@ pcie: pcie@40000000 {
+ 			iommu-map = <0x0 &smmu 0x0 0x10000>;
+ 			status = "disabled";
+ 		};
++
++		homo_rproc: homo_rproc@0 {
++			compatible = "homo,rproc";
++			status = "disabled";
++			homo_core0: homo_core0@b0100000 {
++				compatible = "homo,rproc-core";
++				remote-processor = <3>;
++				inter-processor-interrupt = <9>;
++				memory-region = <&rproc0>;
++				firmware-name = "openamp_core0.elf";
++			};
++		};
+ 	};
+ };
+diff --git a/arch/arm64/boot/dts/phytium/phytiumpi_firefly.dts b/arch/arm64/boot/dts/phytium/phytiumpi_firefly.dts
+index e16a4759c40b..cec1a69816c7 100644
+--- a/arch/arm64/boot/dts/phytium/phytiumpi_firefly.dts
++++ b/arch/arm64/boot/dts/phytium/phytiumpi_firefly.dts
+@@ -321,3 +321,7 @@ &rng0 {
+ &vpu0 {
+ 	status = "okay";
+ };
++
++&homo_rproc {
++	status = "okay";
++};
+-- 
+2.25.1
+

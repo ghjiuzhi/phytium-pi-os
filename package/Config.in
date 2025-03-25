@@ -260,6 +260,7 @@ menu "Filesystem and flash utilities"
 	source "package/kernel-headers/Config.in"
 	source "package/phytium-firstlogin/Config.in"
 	source "package/phytium-zram/Config.in"
+	source "package/phytium-ota/Config.in"
 endmenu
 
 menu "Fonts, cursors, icons, sounds and themes"
@@ -470,6 +471,9 @@ menu "Firmware"
 	source "package/zd1211-firmware/Config.in"
         source "package/phyuboot/Config.in"
         source "package/phytium-tools/Config.in"
+	source "package/rpmsg-demo/Config.in"
+	source "package/phytium-standalone/Config.in"
+	source "package/phytium-free-rtos/Config.in"
 endmenu
 	source "package/18xx-ti-utils/Config.in"
 	source "package/a10disp/Config.in"

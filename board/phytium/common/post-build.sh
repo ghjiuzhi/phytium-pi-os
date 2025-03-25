@@ -20,6 +20,8 @@ main()
         if grep -Eq "^BR2_PACKAGE_PHYTIUM_ZRAM=y$" ${BR2_CONFIG}; then
         	sudo chroot ${1} systemctl enable phytium-zram-config.service
 	fi
+	# pwm-fan.service
+	sudo chroot ${1} systemctl enable pwm-fan.service
 	exit $?
 }
 
