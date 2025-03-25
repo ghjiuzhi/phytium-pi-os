@@ -136,7 +136,7 @@ setup_distribution_info () {
         echo DISTRIB_ID=Phytium > $tgtfile
         echo DISTRIB_RELEASE=1.0 >> $tgtfile
         echo DISTRIB_CODENAME=1.0 >> $tgtfile
-        echo 'DISTRIB_DESCRIPTION="Phytium Pi OS V2.0"' >> $tgtfile
+        echo 'DISTRIB_DESCRIPTION="Phytium Pi OS V2.1"' >> $tgtfile
 
         tgtfile=$RFSDIR/etc/update-motd.d/00-header
         echo '#!/bin/sh' > $tgtfile
