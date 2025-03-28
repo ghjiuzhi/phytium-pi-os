@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-GSTREAMER1_VERSION = 1.22.9
+GSTREAMER1_VERSION = 1.22.12
 GSTREAMER1_SOURCE = gstreamer-$(GSTREAMER1_VERSION).tar.xz
 GSTREAMER1_SITE = https://gstreamer.freedesktop.org/src/gstreamer
 GSTREAMER1_INSTALL_STAGING = YES
@@ -12,6 +12,9 @@ GSTREAMER1_LICENSE_FILES = COPYING
 GSTREAMER1_LICENSE = LGPL-2.1+
 GSTREAMER1_CPE_ID_VENDOR = gstreamer_project
 GSTREAMER1_CPE_ID_PRODUCT = gstreamer
+ifeq ($(BR2_ROOTFS_SKELETON_CUSTOM),y)
+GSTREAMER1_INSTALL_TARGET = NO
+endif
 
 GSTREAMER1_CONF_OPTS = \
 	-Dexamples=disabled \
@@ -34,10 +37,15 @@ GSTREAMER1_DEPENDENCIES = \
 	host-bison \
 	host-flex \
 	host-pkgconf \
-	libglib2 \
 	$(if $(BR2_PACKAGE_LIBUNWIND),libunwind) \
 	$(if $(BR2_PACKAGE_VALGRIND),valgrind) \
 	$(TARGET_NLS_DEPENDENCIES)
+
+ifeq ($(BR2_ROOTFS_SKELETON_DEFAULT),y)
+GSTREAMER1_DEPENDENCIES += libglib2
+else
+GSTREAMER1_DEPENDENCIES += host-libglib2
+endif
 
 ifeq ($(BR2_PACKAGE_GOBJECT_INTROSPECTION),y)
 GSTREAMER1_CONF_OPTS += -Dintrospection=enabled

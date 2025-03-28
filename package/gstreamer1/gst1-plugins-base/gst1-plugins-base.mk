@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-GST1_PLUGINS_BASE_VERSION = 1.22.9
+GST1_PLUGINS_BASE_VERSION = 1.22.12
 GST1_PLUGINS_BASE_SOURCE = gst-plugins-base-$(GST1_PLUGINS_BASE_VERSION).tar.xz
 GST1_PLUGINS_BASE_SITE = https://gstreamer.freedesktop.org/src/gst-plugins-base
 GST1_PLUGINS_BASE_INSTALL_STAGING = YES
@@ -231,7 +231,9 @@ GST1_PLUGINS_BASE_DEPENDENCIES += zlib
 endif
 
 ifeq ($(BR2_PACKAGE_XORG7),y)
+ifeq ($(BR2_ROOTFS_SKELETON_DEFAULT),y)
 GST1_PLUGINS_BASE_DEPENDENCIES += xlib_libX11 xlib_libXext xlib_libXv
+endif
 GST1_PLUGINS_BASE_CONF_OPTS += \
 	-Dx11=enabled \
 	-Dxshm=enabled \
@@ -290,6 +292,13 @@ GST1_PLUGINS_BASE_CONF_OPTS += -Dvorbis=enabled
 GST1_PLUGINS_BASE_DEPENDENCIES += libvorbis
 else
 GST1_PLUGINS_BASE_CONF_OPTS += -Dvorbis=disabled
+endif
+
+# Only reinstall libgstximagesink.so for custom skeleton
+ifeq ($(BR2_ROOTFS_SKELETON_CUSTOM),y)
+define GST1_PLUGINS_BASE_INSTALL_TARGET_CMDS
+	$(INSTALL) -D -m 0755 $(@D)/build/sys/ximage/libgstximagesink.so $(TARGET_DIR)/usr/lib/aarch64-linux-gnu/gstreamer-1.0/
+endef
 endif
 
 $(eval $(meson-package))
