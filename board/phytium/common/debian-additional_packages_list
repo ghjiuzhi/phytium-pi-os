@@ -10,5 +10,5 @@ v4l-utils python3-gpiozero avahi-daemon lua5.1 luajit hardlink curl fake-hwclock
 dphys-swapfile apt-listchanges usb-modeswitch libmtp-runtime rsync htop man-db rng-tools \
 ssh-import-id ethtool ntfs-3g pciutils udisks2 zip p7zip-full file \
 cifs-utils mkvtoolnix wpasupplicant wireless-tools net-tools \
-vim locales network-manager jq git libglib2.0-dev libxext-dev libxv-dev"
+vim locales network-manager jq git libglib2.0-dev libxext-dev libxv-dev ffmpeg dkms"
 
