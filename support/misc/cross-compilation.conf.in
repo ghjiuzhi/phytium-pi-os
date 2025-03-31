@@ -27,7 +27,7 @@ cmake_prefix_path = '@STAGING_DIR@/usr/lib/cmake'
 [properties]
 needs_exe_wrapper = true
 sys_root = '@STAGING_DIR@'
-pkg_config_libdir = '@STAGING_DIR@/usr/lib/pkgconfig:@STAGING_DIR@/usr/share/pkgconfig'
+pkg_config_libdir = '@STAGING_DIR@/usr/lib/pkgconfig:@STAGING_DIR@/usr/share/pkgconfig:@STAGING_DIR@/usr/lib/aarch64-linux-gnu/pkgconfig'
 pkg_config_static = '@STATIC@'
 # enable meson build to pass a toolchain file to cmake
 cmake_toolchain_file = '@HOST_DIR@/share/buildroot/toolchainfile.cmake'

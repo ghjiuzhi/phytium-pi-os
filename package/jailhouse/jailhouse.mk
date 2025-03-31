@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-JAILHOUSE_VERSION = 1581a8ceaaa1f0a4ec6ea95b6dca3ba5f4e62ba5
+JAILHOUSE_VERSION = jailhouse_v2.2
 JAILHOUSE_SITE = https://gitee.com/phytium_embedded/phytium-jailhouse.git
 JAILHOUSE_SITE_METHOD = git
 JAILHOUSE_LICENSE = GPL-2.0

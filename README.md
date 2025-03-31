@@ -35,8 +35,11 @@ Buildroot被设计为在x86 Linux系统上运行，结合其他因素，本仓�
 `$ sudo apt install debootstrap qemu-user-static binfmt-support debian-archive-keyring`  
 对于debian12系统，需要设置PATH环境变量：`PATH=$PATH:/usr/sbin`  
 
-## 下载Phytium Pi OS
-`$ git clone https://gitee.com/phytium_embedded/phytium-pi-os`  
+## 下载Phytium Pi OS并切换到2024.02分支
+```
+$ git clone https://gitee.com/phytium_embedded/phytium-pi-os
+$ git checkout -b 2024.02 origin/2024.02
+```
 克隆后，将会生成phytium-pi-os目录，我们称之为源码根目录，若无另外说明，下面的操作命令都是基于该源码根目录进行描述的
 # 查看支持的defconfig
 为飞腾派构建的文件系统的配置文件位于configs目录。  
@@ -304,4 +307,4 @@ $ make
 ```
 
 # FAQ
-1、关于phytium pi vpu的包请咨询飞腾技术支持或FAE。  
+1、关于phytium pi vpu的包请咨询linan1284@phytium.com.cn。  
