@@ -4,7 +4,7 @@
 #
 ################################################################################
 
-IGH_ETHERCAT_VERSION = dbbd80fa4bf93d2cc3a9ffc6623f678b1092a1fa
+IGH_ETHERCAT_VERSION = stable-1.6_v3.1
 IGH_ETHERCAT_SITE = https://gitee.com/phytium_embedded/ether-cat.git
 IGH_ETHERCAT_SITE_METHOD = git
 IGH_ETHERCAT_LICENSE = GPL-2.0 (IgH EtherCAT master), LGPL-2.1 (libraries)
