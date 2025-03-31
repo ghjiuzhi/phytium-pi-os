@@ -64,6 +64,8 @@ do_distrorfs_second_stage() {
         	echo Installing $pkg ...
         	DEBIAN_FRONTEND=noninteractive apt-get -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" install $pkg || exit 1
     	done
+	# remove plymouth
+	DEBIAN_FRONTEND=noninteractive apt -y remove plymouth || true
 	echo 'root'  >> /etc/deniedusers
 	chmod 600 /etc/deniedusers
 	echo 'auth    required    pam_listfile.so onerr=succeed  item=user  sense=deny file=/etc/deniedusers'  >> /etc/pam.d/lightdm
