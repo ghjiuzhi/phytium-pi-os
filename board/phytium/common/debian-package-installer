@@ -74,7 +74,6 @@ do_distrorfs_second_stage() {
 	echo 'update-sink-proplist 1 device.description=Headphone'  >> /etc/pulse/default.pa
 	echo 'update-sink-proplist 0 device.description=HDMI'  >> /etc/pulse/default.pa
 	echo 'set-default-sink 1'  >> /etc/pulse/default.pa
-	echo 'load-module module-switch-on-connect'  >> /etc/pulse/default.pa
 
 	# touch .desktop_firstrun 
 	touch /root/.desktop_firstlogin
