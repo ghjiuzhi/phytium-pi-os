@@ -92,8 +92,9 @@ do_distrorfs_first_stage() {
 		 do_recover_from_error "debian-package-installer failed"
 		exit 1
 	fi
-
-   # sudo chroot $RFSDIR systemctl enable systemd-rootfs-resize
+    sudo rm -f $RFSDIR/usr/bin/qemu-${tgtarch}-static
+   
+    # sudo chroot $RFSDIR systemctl enable systemd-rootfs-resize
     file_s=$(sudo find $RFSDIR -perm -4000)
     sudo chown -R $USER:$GROUPS $RFSDIR
     for f in $file_s; do
