@@ -30,6 +30,9 @@ Buildroot被设计为在x86 Linux系统上运行，结合其他因素，本仓�
 • Source fetching tools:
 – wget
 – git
+• Kali Linux build tools:
+- systemd-container 
+- eatmydata
 ```
 除此之外，还需要安装如下软件包：  
 `$ sudo apt install debootstrap qemu-user-static binfmt-support debian-archive-keyring`  
@@ -178,6 +181,19 @@ pyjailhouse安装到/usr/lib/python3.11/site-packages，
 将openamp二进制镜像、用户空间测试程序安装到根文件系统：  
 openamp_core0.elf安装到/lib/firmware，用户空间测试程序安装到/usr/bin。  
 关于openamp的使用方法等更多信息，请参考`https://gitee.com/phytium_embedded/phytium-embedded-docs/tree/master/open-amp`  
+
+### 支持Kali Linux
+Kali Linux是基于Debian的Linux发行版，它被设计为用于数字取证的操作系统。  
+本项目支持编译Kali Linux，要求编译主机为Ubuntu24或者Debian12，X86架构。  
+如果需要编译Kali Linux请执行：  
+（1）使用phytiumpi_defconfig或者phytiumpi_desktop_defconfig作为基础配置项，合并支持Kali Linux的配置：  
+`./support/kconfig/merge_config.sh configs/phytiumpi_xxx_defconfig configs/kali_linux.config`  
+（2）编译  
+`$ make`  
+（3）镜像的输出位置  
+生成的根文件系统、内核、sdcard.img 镜像位于output/images目录。  
+（4）文件的安装路径  
+关于Kali Linux的更多信息，请参考`https://www.kali.org/docs/`  
 
 ## 清理编译结果
 （1）`$ make clean`  

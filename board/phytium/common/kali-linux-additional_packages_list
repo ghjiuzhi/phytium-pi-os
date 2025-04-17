@@ -1,0 +1,16 @@
+# additional packages list for SDK main userland gathered from main repo
+additional_full_packages_list=" python3-pygame  python3-tk thonny python3-pgzero python3-serial debian-reference-en dillo python3-pip python3-numpy pypy alacarte rc-gui sense-hat tree libgl1-mesa-dri libgles1 libgles2-mesa xcompmgr geany python3-spidev python3-twython python3-smbus python3-flask pprompt piwiz"
+
+
+additional_desktop_packages_list="tigervnc-standalone-server vlc rfkill blueman bluetooth fbset audacity network-manager-gnome"
+
+# for Lite userland gathered from main repo
+additional_base_packages_list="systemd-timesyncd ssh sudo psmisc strace ncdu parted build-essential bash-completion gdb pkg-config python-is-python3 \
+v4l-utils python3-gpiozero avahi-daemon lua5.1 luajit hardlink curl fake-hwclock nfs-common usbutils dosfstools \
+dphys-swapfile apt-listchanges usb-modeswitch libmtp-runtime rsync htop man-db rng-tools \
+ssh-import-id ethtool ntfs-3g pciutils udisks2 zip p7zip-full file \
+cifs-utils mkvtoolnix wpasupplicant wireless-tools net-tools \
+vim locales network-manager jq git libglib2.0-dev libxext-dev libxv-dev ffmpeg dkms \
+libgstreamer1.0-0 gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly gstreamer1.0-libav gstreamer1.0-tools \
+gstreamer1.0-x gstreamer1.0-alsa gstreamer1.0-gl gstreamer1.0-gtk3 gstreamer1.0-pulseaudio gstreamer1.0-tools kali-menu kali-defaults"
+
