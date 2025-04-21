@@ -1,18 +1,19 @@
-From f1d8c50668be3bff4bc2038477d75e67e4b0846d Mon Sep 17 00:00:00 2001
-From: lindongping <lindongping2027@phytium.com.cn>
-Date: Thu, 7 Mar 2024 15:06:48 +0800
+From d873d9fd316be40e71d7765b02b7e073d4db26e8 Mon Sep 17 00:00:00 2001
+From: lindongping2027 <lindongping2027@phytium.com.cn>
+Date: Mon, 21 Apr 2025 10:48:14 +0800
 Subject: [PATCH] modify the dts of phytiumpi to enable homo_rproc
 
+Signed-off-by: lindongping2027 <lindongping2027@phytium.com.cn>
 ---
- arch/arm64/boot/dts/phytium/pe2204.dtsi       | 21 +++++++++++++++++++
+ arch/arm64/boot/dts/phytium/pe2204.dtsi       | 23 +++++++++++++++++++
  .../boot/dts/phytium/phytiumpi_firefly.dts    |  4 ++++
- 2 files changed, 25 insertions(+)
+ 2 files changed, 27 insertions(+)
 
 diff --git a/arch/arm64/boot/dts/phytium/pe2204.dtsi b/arch/arm64/boot/dts/phytium/pe2204.dtsi
-index 4d5d7b295..eeb3873de 100644
+index 4d5d7b2951..34da69ca99 100644
 --- a/arch/arm64/boot/dts/phytium/pe2204.dtsi
 +++ b/arch/arm64/boot/dts/phytium/pe2204.dtsi
-@@ -16,6 +16,27 @@ aliases {
+@@ -16,6 +16,29 @@ aliases {
  		ethernet2 = &macb2;
  		ethernet3 = &macb3;
  	};
@@ -21,9 +22,7 @@ index 4d5d7b295..eeb3873de 100644
 +		#address-cells = <0x2>;
 +		#size-cells = <0x2>;
 +		ranges;
-+
-+		rproc: rproc@b0100000 {
-+			/*下面的保留物理地址可以根据机器实际指定地址范围 */
++		rproc0: rproc0@b0100000 {
 +			no-map;
 +			reg = <0x0 0xb0100000 0x0 0x19900000>;
 +		};
@@ -31,30 +30,34 @@ index 4d5d7b295..eeb3873de 100644
 +
 +	homo_rproc: homo_rproc@0 {
 +		compatible = "homo,rproc";
-+		remote-processor = <3>;
-+		inter-processor-interrupt = <9>;
-+		memory-region = <&rproc>;
-+		firmware-name = "openamp_core0.elf";
 +		status = "disabled";
++		homo_core0: homo_core0@b0100000 {
++			compatible = "homo,rproc-core";
++			remote-processor = <3>;
++			inter-processor-interrupt = <9>;
++			memory-region = <&rproc0>;
++			firmware-name = "openamp_core0.elf";
++		};
 +	};
++
  };
  
  &cpu {
 diff --git a/arch/arm64/boot/dts/phytium/phytiumpi_firefly.dts b/arch/arm64/boot/dts/phytium/phytiumpi_firefly.dts
-index 82ff32a36..a6f6e3dc7 100644
+index 13f2e61bf6..06d44da055 100644
 --- a/arch/arm64/boot/dts/phytium/phytiumpi_firefly.dts
 +++ b/arch/arm64/boot/dts/phytium/phytiumpi_firefly.dts
-@@ -311,6 +311,10 @@ &pmdk_dp {
+@@ -314,6 +314,10 @@ &pmdk_dp {
  	status = "okay";
  };
  
 +&homo_rproc {
-+        status = "okay";
++	status = "okay";
 +};
 +
  &rng0 {
  	status = "okay";
  };
 -- 
-2.34.1
+2.43.0
 
