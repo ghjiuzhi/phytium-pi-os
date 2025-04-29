@@ -165,6 +165,17 @@ openamp_core0.elf安装到/lib/firmware,用户空间测试程序安装到/usr/bi
 生成的根文件系统、内核、sdcard.img 镜像位于output/images目录。  
 关于使用5G模块上网的详细步骤，请参考本仓库的wiki[飞腾派支持5G模块上网](https://gitee.com/phytium_embedded/phytium-pi-os/wikis/%E9%A3%9E%E8%85%BE%E6%B4%BE%E6%94%AF%E6%8C%815G%E6%A8%A1%E5%9D%97%E4%B8%8A%E7%BD%91)。
 
+### 支持weston+qlauncher
+Wayland是一个用于替代X Window System（通常简称为X）的计算机显示服务器通信协议，旨在提供更现代、简化和高性能的图形用户界面（GUI）体验。  
+Weston作为Wayland协议的一个示例实现，主要目的是作为Wayland协议的参考实现，但它的设计允许它运行在不同的图形环境中，包括传统的X11环境。  
+weston.config实现了weston+qlauncher的简单桌面，显示服务默认使用Weston drm后端，并提供了一个简单的qt launcher应用。  
+如果需要使用weston+qlauncher功能，请使用不带桌面的配置项phytiumpi_defconfig，合并weston.config配置项：  
+`./support/kconfig/merge_config.sh configs/phytiumpi_defconfig configs/weston.config`  
+（2）编译  
+`$ make`  
+（3）镜像的输出位置  
+生成的根文件系统、内核、sdcard.img 镜像位于output/images目录。  
+
 ## 清理编译结果
 （1）`$ make clean`  
 删除所有编译结果，包括output目录下的所有内容。当编译完一个文件系统后，编译另一个文件系统前，需要执行此命令。  
