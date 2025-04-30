@@ -187,7 +187,11 @@ full_rtf()
 	if grep -Eq "^BR2_PACKAGE_ROOTFS_DESKTOP=y$" ${BR2_CONFIG}; then
 		echo "desktop"
 	else
-		echo "base"
+		if grep -Eq "^BR2_PACKAGE_WESTON_QLAUNCHER=y$" ${BR2_CONFIG}; then
+			echo "weston"
+		else
+			echo "base"
+		fi
 	fi
 }
 
