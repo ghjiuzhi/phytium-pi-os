@@ -22,16 +22,6 @@ do_recover_from_error()
 	echo -e "  Or\n    make skeleton-custom-dirclean O=<output dir>"
 }
 
-# Generate a random machine name to be used
-machine=$(dbus-uuidgen)
-qemu_bin="/usr/bin/qemu-aarch64-static"
-lib_arch="aarch64-linux-gnu"
-
-# systemd-nspawn environment
-systemd_nspawn_exec() {
-	LANG=C systemd-nspawn -q --bind-ro ${qemu_bin} -M ${machine} -D ${1} "$@"
-}
-
 do_distrorfs_first_stage() {
 # $1: platform architecture, arm64
 # $2: rootfs directory, output/build/skeleton-custom
@@ -81,8 +71,42 @@ do_distrorfs_first_stage() {
     if [ ! -d $RFSDIR/debootstrap ]; then
         echo "testdeboot"
 	export LANG=en_US.UTF-8
-	sudo eatmydata debootstrap --foreign --keyring=/usr/share/keyrings/kali-archive-keyring.gpg --include=kali-archive-keyring,eatmydata --components="main,contrib,non-free,non-free-firmware" --arch $1 $4 $RFSDIR https://mirrors.tuna.tsinghua.edu.cn/kali
+	sudo eatmydata debootstrap --foreign --keyring=board/phytium/common/kali-archive-keyring.gpg --include=kali-archive-keyring,eatmydata --components="main,contrib,non-free,non-free-firmware" --arch $1 $4 $RFSDIR https://mirrors.tuna.tsinghua.edu.cn/kali
 
+	# Check systemd-nspawn version
+	nspawn_ver=$(systemd-nspawn --version | awk '{if(NR==1) print $2}')
+
+	if [[ $nspawn_ver -ge 245 ]]; then
+    		extra_args="--hostname=$hostname -q -P"
+
+	elif [[ $nspawn_ver -ge 241 ]]; then
+    		extra_args="--hostname=$hostname -q"
+
+	else
+    		extra_args="-q"
+
+	fi
+
+	ENV1="RUNLEVEL=1"
+	ENV2="LANG=C"
+	ENV3="DEBIAN_FRONTEND=noninteractive"
+	ENV4="DEBCONF_NOWARNINGS=yes"
+	# Jenkins server doesn't have this??
+	#ENV5="QEMU_CPU=max,pauth-impdef=on"
+	ENV5="QEMU_CPU=cortex-a72"
+
+ 	# Ensure we export QEMU_CPU so its set for systemd-nspawn to use
+ 	#export QEMU_CPU=max,pauth-impdef=on
+ 	export QEMU_CPU=cortex-a72
+	# Generate a random machine name to be used
+	machine=$(dbus-uuidgen)
+	qemu_bin="/usr/bin/qemu-aarch64-static"
+	lib_arch="aarch64-linux-gnu"
+	# systemd-nspawn environment
+	systemd_nspawn_exec() {
+   		# LANG=C systemd-nspawn -q --bind-ro ${qemu_bin} -M ${machine} -D ${work_dir} "$@"
+   		sudo systemd-nspawn --bind-ro "$qemu_bin" $extra_args --capability=cap_setfcap -E $ENV1 -E $ENV2 -E $ENV3 -E $ENV4 -E $ENV5 -M "$machine" -D "$RFSDIR" "$@"
+	}
         # We need to manually extract eatmydata to use it for the second stage
         for archive in $RFSDIR/var/cache/apt/archives/*eatmydata*.deb; do
             sudo dpkg-deb --fsys-tarfile "$archive" | sudo tee $RFSDIR/eatmydata > /dev/null
@@ -92,8 +116,7 @@ do_distrorfs_first_stage() {
         done
 
         # Prepare dpkg to use eatmydata
-	LANG=C sudo systemd-nspawn -q --bind-ro "$qemu_bin" -M ${machine} -D "$RFSDIR" \
-            dpkg-divert --divert /usr/bin/dpkg-eatmydata --rename --add /usr/bin/dpkg || return 1
+	systemd_nspawn_exec dpkg-divert --divert /usr/bin/dpkg-eatmydata --rename --add /usr/bin/dpkg
 
 sudo tee $RFSDIR/usr/bin/dpkg <<EOF
 #!/bin/sh
@@ -116,8 +139,7 @@ EOF
 
         echo "installing for second-stage ..."
         # debootstrap second stage
-        LANG=C sudo systemd-nspawn -q --bind-ro "$qemu_bin" -M ${machine} -D "$RFSDIR" \
-	    eatmydata /debootstrap/debootstrap --second-stage
+	systemd_nspawn_exec eatmydata /debootstrap/debootstrap --second-stage
 
 	if [ "x$?" != "x0" ]; then
 		do_recover_from_error "debootstrap failed in second-stage"
