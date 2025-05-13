@@ -76,7 +76,7 @@ BR2_ROOTFS_DEVICE_TABLE="system/device_table.txt board/phytium/common/desktop_de
 BR2_PACKAGE_BUSYBOX=n
 
 # FFmpeg
-BR2_PACKAGE_FFMPEG=y
+#BR2_PACKAGE_FFMPEG=y
 
 # util-linux
 BR2_PACKAGE_UTIL_LINUX=y
