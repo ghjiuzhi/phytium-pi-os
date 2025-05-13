@@ -196,7 +196,7 @@ full_rtf()
 main()
 {
 	# $1 - the current rootfs directory, skeleton-custom or target
-	rm -rf $1/*
+	sudo rm -rf $1/*
 
 	# run first stage do_distrorfs_first_stage arm64 ${1} ubuntu-additional_packages_list focal ubuntu
 	do_distrorfs_first_stage $(arch_type) ${1} debian-additional_packages_list bullseye  debian $(plat_name) $(full_rtf)
