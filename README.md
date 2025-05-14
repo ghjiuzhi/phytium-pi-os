@@ -167,8 +167,8 @@ pyjailhouse安装到/usr/local/lib/python3.11/site-packages，
 关于jailhouse的使用方法等更多信息，请参考`https://gitee.com/phytium_embedded/phytium-jailhouse/blob/master/Readme.md`
 
 ### 支持openamp
-本项目还支持编译openamp，编译OpenAMP裸跑二进制镜像请参考：`https://gitee.com/phytium_embedded/phytium-standalone-sdk`，编译OpenAMP FreeRTOS二进制镜像请参考：`https://gitee.com/phytium_embedded/phytium-free-rtos-sdk`    
-支持将openamp二进制镜像、用户空间测试程序安装到debian系统上，openamp只支持linux 4.19，linux 5.10内核。如果需要编译openamp请执行：  
+本项目还支持编译openamp，编译OpenAMP裸跑二进制镜像请参考：`https://gitee.com/phytium_embedded/phytium-standalone-sdk`，编译OpenAMP FreeRTOS二进制镜像请参考：`https://gitee.com/phytium_embedded/phytium-free-rtos-sdk`   
+支持将openamp二进制镜像、用户空间测试程序安装到debian系统上，openamp只支持linux 4.19，linux 5.10内核，并且5.10内核下功能更丰富，推荐使用5.10内核。如果需要编译openamp请执行：   
 （1）使用phytiumpi_xxx_defconfig作为基础配置项，合并支持openamp的配置：  
 `./support/kconfig/merge_config.sh configs/phytiumpi_xxx_defconfig configs/openamp_xxx.config`   
 其中，`phytiumpi_xxx_defconfig`为`phytiumpi_defconfig`或`phytiumpi_desktop_defconfig`；  
@@ -332,4 +332,4 @@ $ make
 ```
 
 # FAQ
-1、关于phytium pi vpu的包请咨询飞腾技术支持或FAE。  
+1、关于phytium pi vpu的包请咨询linan1284@phytium.com.cn。   
