@@ -138,9 +138,37 @@ ethercat用户态的库、工具被安装到根文件系统：
 配置文件安装到/etc，其它内容分别被安装到/usr目录下的bin，include，lib，sbin，share。  
 关于ethercat的使用方法等更多信息，请参考`https://gitee.com/phytium_embedded/phytium-embedded-docs/tree/master/ethercat`  
 
+### 支持jailhouse
+本项目还支持编译jailhouse，关于jailhouse的信息请参考：`https://gitee.com/phytium_embedded/phytium-jailhouse`  
+支持将jailhouse编译安装到debian系统上，如果需要编译jailhouse请执行：  
+（1）使用phytiumpi_defconfig或者phytiumpi_desktop_defconfig作为基础配置项，合并支持jailhouse的配置：  
+`./support/kconfig/merge_config.sh configs/phytiumpi_xxx_defconfig configs/phytiumpi_jailhouse.config`    
+（2）编译  
+`$ make`  
+（3）镜像的输出位置  
+生成的根文件系统、内核、img 镜像位于output/images目录。  
+（4）文件的安装路径  
+jailhouse相关的文件被安装到根文件系统：  
+```
+按照Makefile中的规则，
+将jailhouse的驱动jailhouse.ko安装到/lib/modules/version/jailhouse/driver；
+jailhouse.bin安装到/lib/firmware；
+linux-loader.bin安装到/usr/local/libexec/jailhouse；
+jailhouse和ivshmem-demo安装到/usr/local/sbin；
+python helper脚本安装到/usr/local/libexec/jailhouse；
+jailhouse-config-collect.tmpl和root-cell-config.c.tmpl安装到/usr/local/share/jailhouse；
+jailhouse-completion.bash安装到/usr/share/bash-completion/completions/并改名为jailhouse；
+另外，还将configs/*/*.cell安装到/etc/jailhouse；
+inmates/demos/*/*.bin安装到/usr/local/libexec/jailhouse/demos；
+configs/arm64/dts/*.dtb安装到/usr/local/libexec/jailhouse/dtb；
+pyjailhouse安装到/usr/local/lib/python3.11/site-packages，
+通过/usr/local/lib/python3/dist-packages/pyjailhouse.pth文件，将pyjailhouse模块添加到python模块的搜索路径。
+```
+关于jailhouse的使用方法等更多信息，请参考`https://gitee.com/phytium_embedded/phytium-jailhouse/blob/master/Readme.md`
+
 ### 支持openamp
-本项目还支持编译openamp，编译OpenAMP裸跑二进制镜像请参考：`https://gitee.com/phytium_embedded/phytium-standalone-sdk`，编译OpenAMP FreeRTOS二进制镜像请参考：`https://gitee.com/phytium_embedded/phytium-free-rtos-sdk`    
-支持将openamp二进制镜像、用户空间测试程序安装到debian系统上，openamp只支持linux 4.19，linux 5.10内核。如果需要编译openamp请执行：  
+本项目还支持编译openamp，编译OpenAMP裸跑二进制镜像请参考：`https://gitee.com/phytium_embedded/phytium-standalone-sdk`，编译OpenAMP FreeRTOS二进制镜像请参考：`https://gitee.com/phytium_embedded/phytium-free-rtos-sdk`   
+支持将openamp二进制镜像、用户空间测试程序安装到debian系统上，openamp只支持linux 4.19，linux 5.10内核，并且5.10内核下功能更丰富，推荐使用5.10内核。如果需要编译openamp请执行：   
 （1）使用phytiumpi_xxx_defconfig作为基础配置项，合并支持openamp的配置：  
 `./support/kconfig/merge_config.sh configs/phytiumpi_xxx_defconfig configs/openamp_xxx.config`   
 其中，`phytiumpi_xxx_defconfig`为`phytiumpi_defconfig`或`phytiumpi_desktop_defconfig`；  
@@ -164,6 +192,17 @@ openamp_core0.elf安装到/lib/firmware,用户空间测试程序安装到/usr/bi
 （3）镜像的输出位置  
 生成的根文件系统、内核、sdcard.img 镜像位于output/images目录。  
 关于使用5G模块上网的详细步骤，请参考本仓库的wiki[飞腾派支持5G模块上网](https://gitee.com/phytium_embedded/phytium-pi-os/wikis/%E9%A3%9E%E8%85%BE%E6%B4%BE%E6%94%AF%E6%8C%815G%E6%A8%A1%E5%9D%97%E4%B8%8A%E7%BD%91)。
+
+### 支持weston+qlauncher
+Wayland是一个用于替代X Window System（通常简称为X）的计算机显示服务器通信协议，旨在提供更现代、简化和高性能的图形用户界面（GUI）体验。  
+Weston作为Wayland协议的一个示例实现，主要目的是作为Wayland协议的参考实现，但它的设计允许它运行在不同的图形环境中，包括传统的X11环境。  
+weston.config实现了weston+qlauncher的简单桌面，显示服务默认使用Weston drm后端，并提供了一个简单的qt launcher应用。  
+如果需要使用weston+qlauncher功能，请使用不带桌面的配置项phytiumpi_defconfig，合并weston.config配置项：  
+`./support/kconfig/merge_config.sh configs/phytiumpi_defconfig configs/weston.config`  
+（2）编译  
+`$ make`  
+（3）镜像的输出位置  
+生成的根文件系统、内核、sdcard.img 镜像位于output/images目录。  
 
 ## 清理编译结果
 （1）`$ make clean`  
@@ -293,4 +332,4 @@ $ make
 ```
 
 # FAQ
-1、关于phytium pi vpu的包请咨询飞腾技术支持或FAE。  
+1、关于phytium pi vpu的包请咨询linan1284@phytium.com.cn。   

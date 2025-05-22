@@ -324,6 +324,7 @@ comment "Graphic applications"
 	source "package/stellarium/Config.in"
 	source "package/tesseract-ocr/Config.in"
 	source "package/tinifier/Config.in"
+	source "package/qlauncher/Config.in"
 
 comment "Graphic libraries"
 	source "package/cegui/Config.in"
@@ -379,6 +380,7 @@ endif
 	source "package/tekui/Config.in"
 	source "package/weston/Config.in"
 	source "package/x11r7/Config.in"
+	source "package/weston-qlauncher/Config.in"
 
 comment "X applications"
 	depends on BR2_PACKAGE_XORG7
@@ -580,6 +582,7 @@ endmenu
 	source "package/rtl8723bu/Config.in"
 	source "package/rtl8812au-aircrack-ng/Config.in"
 	source "package/rtl8821au/Config.in"
+	source "package/rtl8821cs/Config.in"
 	source "package/sane-backends/Config.in"
 	source "package/sdparm/Config.in"
 	source "package/sedutil/Config.in"

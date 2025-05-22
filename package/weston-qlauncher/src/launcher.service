@@ -1,0 +1,28 @@
+[Unit]
+Description=The Qt Desktop
+After=graphical.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+ExecStartPre=-/bin/mkdir -p /run/user/0
+ExecStartPre=-/bin/chown root:root /run/user/0
+Environment=XDG_RUNTIME_DIR=/run/user/0
+#Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+#Environment=LD_LIBRARY_PATH=/usr/local/lib:/usr/lib/aarch64-linux-gnu:/lib/aarch64-linux-gnu
+Environment=QT_QPA_PLATFORM=wayland
+ExecStartPre=/bin/sleep 2
+ExecStart=/usr/bin/QLauncher
+#StandardInput=tty-force
+#StandardOutput=inherit
+#StandardError=inherit
+#TTYPath=/dev/tty1
+#TTYReset=yes
+#TTYVHangup=yes
+RemainAfterExit=yes
+Restart=on-failure
+
+[Install]
+WantedBy=graphical.target
+#WantedBy=multi-user.target

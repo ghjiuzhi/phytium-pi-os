@@ -94,8 +94,9 @@ do_distrorfs_first_stage() {
 		 do_recover_from_error "debian-package-installer failed"
 		exit 1
 	fi
+    sudo rm -f $RFSDIR/usr/bin/qemu-${tgtarch}-static
 
-   # sudo chroot $RFSDIR systemctl enable systemd-rootfs-resize
+    # sudo chroot $RFSDIR systemctl enable systemd-rootfs-resize
     file_s=$(sudo find $RFSDIR -perm -4000)
     sudo chown -R $USER:$GROUPS $RFSDIR
     for f in $file_s; do
@@ -184,14 +185,18 @@ full_rtf()
 	if grep -Eq "^BR2_PACKAGE_ROOTFS_DESKTOP=y$" ${BR2_CONFIG}; then
 		echo "desktop"
 	else
-		echo "base"
+		if grep -Eq "^BR2_PACKAGE_WESTON_QLAUNCHER=y$" ${BR2_CONFIG}; then
+			echo "weston"
+		else
+			echo "base"
+		fi
 	fi
 }
 
 main()
 {
 	# $1 - the current rootfs directory, skeleton-custom or target
-	rm -rf $1/*
+	sudo rm -rf $1/*
 
 	# run first stage do_distrorfs_first_stage arm64 ${1} ubuntu-additional_packages_list focal ubuntu
 	do_distrorfs_first_stage $(arch_type) ${1} debian-additional_packages_list bullseye  debian $(plat_name) $(full_rtf)

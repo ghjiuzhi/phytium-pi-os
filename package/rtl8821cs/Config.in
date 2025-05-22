@@ -1,0 +1,11 @@
+config BR2_PACKAGE_RTL8821CS
+	bool "rtl8821cs"
+	depends on BR2_LINUX_KERNEL
+	help
+	  rtl8821cs wifi driver
+
+	  https://gitee.com/phytium_embedded/phytium-rogue-umlibs.git
+
+comment "rtl8821cs needs a Linux kernel to be built"
+	depends on !BR2_LINUX_KERNEL
+

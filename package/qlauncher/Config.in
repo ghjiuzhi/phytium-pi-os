@@ -1,0 +1,6 @@
+config BR2_PACKAGE_QLAUNCHER
+	bool "qlauncher"
+	select BR2_PACKAGE_QT5BASE
+	select BR2_PACKAGE_PCRE2
+	help
+	  A simple launcher for Qt applications.
