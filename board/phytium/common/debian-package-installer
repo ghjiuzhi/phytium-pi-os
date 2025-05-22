@@ -50,6 +50,8 @@ do_distrorfs_second_stage() {
 	DEBIAN_FRONTEND=noninteractive apt-get -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" install $pkg || exit 1
     done
 
+    dpkg -l | grep linux-headers | cut -d ' ' -f3 | xargs dpkg --purge
+    dpkg -l | grep linux-kbuild | cut -d ' ' -f3 | xargs dpkg --purge
 
     echo installed additional packages.
     if [ $6 = desktop ]; then
