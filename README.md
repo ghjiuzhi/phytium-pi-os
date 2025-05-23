@@ -30,12 +30,9 @@ Buildroot被设计为在x86 Linux系统上运行，结合其他因素，本仓�
 • Source fetching tools:
 – wget
 – git
-• Kali Linux build tools:
-- systemd-container 
-- eatmydata
 ```
 除此之外，还需要安装如下软件包：  
-`$ sudo apt install debootstrap qemu-user-static binfmt-support debian-archive-keyring`  
+`$ sudo apt install debootstrap qemu-user-static binfmt-support debian-archive-keyring systemd-container eatmydata`  
 对于debian12系统，需要设置PATH环境变量：`PATH=$PATH:/usr/sbin`  
 
 ## 下载Phytium Pi OS并切换到2024.02分支
