@@ -531,8 +531,10 @@ firmware_configure(){
 if [[ -f /root/.not_logged_in_yet && -n $(tty) ]]; then
 	do_firstrun_automated_network_configuration
 
-	# disable autologin
-	rm -f /etc/systemd/system/getty@.service.d/override.conf
+	# disable autologin, reserve autologin when weston is enable
+	if [[ ! -f /root/.weston ]]; then
+		rm -f /etc/systemd/system/getty@.service.d/override.conf
+	fi
 	rm -f /etc/systemd/system/serial-getty@.service.d/override.conf
 	systemctl daemon-reload
 

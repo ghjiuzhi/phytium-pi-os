@@ -34,38 +34,40 @@ do_distrorfs_second_stage() {
 	deb http://mirrors.tuna.tsinghua.edu.cn/debian-security $2-security main contrib non-free non-free-firmware
 	EOF
     chmod +777 /tmp
-    apt update
+    eatmydata apt update
     DEBIAN_FRONTEND=noninteractive DEBCONF_NONINTERACTIVE_SEEN=true LC_ALL=C LANGUAGE=C LANG=C \
-    apt-get -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" update || exit 1
+    eatmydata apt-get -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" update || exit 1
 
     DEBIAN_FRONTEND=noninteractive DEBCONF_NONINTERACTIVE_SEEN=true LC_ALL=C LANGUAGE=C LANG=C \
-    apt-get -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" upgrade || exit 1
+    eatmydata apt-get -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" upgrade || exit 1
     echo upgraded
 
     export LC_ALL=C LANGUAGE=C LANG=C
 
-    echo installing base packages: $pkglist
+    echo installing base packages
     for pkg in $additional_base_packages_list; do
 	echo Installing $pkg ...
-	DEBIAN_FRONTEND=noninteractive apt-get -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" install $pkg || exit 1
+	DEBIAN_FRONTEND=noninteractive eatmydata apt-get -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" install $pkg || exit 1
     done
 
+    dpkg -l | grep linux-headers | cut -d ' ' -f3 | xargs dpkg --purge
+    dpkg -l | grep linux-kbuild | cut -d ' ' -f3 | xargs dpkg --purge
 
     echo installed additional packages.
     if [ $6 = desktop ]; then
 	for pkg in task-xfce-desktop; do
-                DEBIAN_FRONTEND=noninteractive apt -y install $pkg || true
+                DEBIAN_FRONTEND=noninteractive eatmydata apt -y install $pkg || true
 	done
 	
         rm -f /etc/systemd/system/display-manager.service
 
-	echo installing desktop packages list packages: $pkglist
+	echo installing desktop packages list packages
 	for pkg in $additional_desktop_packages_list; do
         	echo Installing $pkg ...
-        	DEBIAN_FRONTEND=noninteractive apt-get -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" install $pkg || exit 1
+        	DEBIAN_FRONTEND=noninteractive eatmydata apt-get -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" install $pkg || exit 1
     	done
 	# remove plymouth
-	DEBIAN_FRONTEND=noninteractive apt -y remove plymouth || true
+        DEBIAN_FRONTEND=noninteractive eatmydata apt -y remove plymouth || true
 	echo 'root'  >> /etc/deniedusers
 	chmod 600 /etc/deniedusers
 	echo 'auth    required    pam_listfile.so onerr=succeed  item=user  sense=deny file=/etc/deniedusers'  >> /etc/pam.d/lightdm
@@ -88,7 +90,13 @@ do_distrorfs_second_stage() {
 	echo 'syntax on'  >> /root/.vimrc
 
 	echo remove  packages.
-	DEBIAN_FRONTEND=noninteractive apt-get -y  remove  --purge parole || exit 1
+	DEBIAN_FRONTEND=noninteractive eatmydata apt-get -y  remove  --purge parole || exit 1
+    elif [ $6 = weston ]; then
+	echo installing weston packages list packages
+        for pkg in $additonal_weston_qlauncher_packages_list; do
+                echo Installing $pkg ...
+                DEBIAN_FRONTEND=noninteractive eatmydata apt-get -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" install $pkg || exit 1
+        done
     fi
 
     # set timezone     
@@ -117,7 +125,7 @@ do_distrorfs_second_stage() {
     fi
 
     # clean cached packages
-    apt-get clean
+    eatmydata apt-get clean
 
 
     if [ $1 = arm64 ]; then
@@ -155,6 +163,9 @@ do_distrorfs_second_stage() {
 	tr "\n" " "  | cut -d' ' -f2,4,6,7,9,10 >> /etc/packages.list
 	i=$[ $i + 4 ]
     done
+    # Clean up dpkg.eatmydata
+    rm -f /usr/bin/dpkg
+    dpkg-divert --remove --rename /usr/bin/dpkg
     rm -f packagelist
 }
 

@@ -1,0 +1,8 @@
+config BR2_PACKAGE_WESTON_QLAUNCHER
+	bool "weston-qlauncher"
+	depends on BR2_PACKAGE_QLAUNCHER
+	help
+	  weston-qlauncher is a tool that integrates the functionality of
+          Weston, the Wayland compositor, and qlauncher, a simple application
+          launcher. It provides a seamless way to start and manage Qt-based
+          applications within the Weston environment.

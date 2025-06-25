@@ -71,12 +71,42 @@ do_distrorfs_first_stage() {
     if [ ! -d $RFSDIR/debootstrap ]; then
         echo "testdeboot"
 	export LANG=en_US.UTF-8
-	sudo debootstrap --keyring=board/phytium/common/debian-archive-$4-stable.gpg --arch=$1 --foreign $4 $RFSDIR  https://mirrors.tuna.tsinghua.edu.cn/debian/
+	sudo eatmydata debootstrap --foreign --keyring=board/phytium/common/debian-archive-$4-stable.gpg --include=eatmydata --arch=$1 $4 $RFSDIR https://mirrors.tuna.tsinghua.edu.cn/debian/
+
+	# We need to manually extract eatmydata to use it for the second stage
+        for archive in $RFSDIR/var/cache/apt/archives/*eatmydata*.deb; do
+                sudo dpkg-deb --fsys-tarfile "$archive" | sudo tee $RFSDIR/eatmydata > /dev/null
+                sudo tar -xkf $RFSDIR/eatmydata -C $RFSDIR
+                sudo rm -f $RFSDIR/eatmydata
+
+        done
+        # Prepare dpkg to use eatmydata
+        sudo chroot $RFSDIR dpkg-divert --divert /usr/bin/dpkg-eatmydata --rename --add /usr/bin/dpkg
+	
+	lib_arch="aarch64-linux-gnu"
+sudo tee $RFSDIR/usr/bin/dpkg <<EOF
+#!/bin/sh
+if [ -e /usr/lib/${lib_arch}/libeatmydata.so ]; then
+    [ -n "\${LD_PRELOAD}" ] && LD_PRELOAD="\$LD_PRELOAD:"
+    LD_PRELOAD="\$LD_PRELOAD\$so"
+fi
+
+for so in /usr/lib/${lib_arch}/libeatmydata.so; do
+    [ -n "\$LD_PRELOAD" ] && LD_PRELOAD="\$LD_PRELOAD:"
+    LD_PRELOAD="\$LD_PRELOAD\$so"
+
+done
+
+export LD_PRELOAD
+exec "\$0-eatmydata" --force-unsafe-io "\$@"
+EOF
+	sudo chmod 0755 $RFSDIR/usr/bin/dpkg
 
 	[ $1 != amd64 -a ! -f $RFSDIR/usr/bin/qemu-${tgtarch}-static ] && sudo cp $(which qemu-${tgtarch}-static) $RFSDIR/usr/bin
 	echo "installing for second-stage ..."
 	DEBIAN_FRONTEND=noninteractive DEBCONF_NONINTERACTIVE_SEEN=true LC_ALL=C LANGUAGE=C LANG=C \
-	sudo chroot $RFSDIR /debootstrap/debootstrap  --variant=minbase --second-stage
+	sudo chroot $RFSDIR eatmydata /debootstrap/debootstrap --variant=minbase --second-stage
+
 	if [ "x$?" != "x0" ]; then
 		do_recover_from_error "debootstrap failed in second-stage"
 		exit 1
@@ -84,7 +114,7 @@ do_distrorfs_first_stage() {
 
 	echo "configure ... "
 	DEBIAN_FRONTEND=noninteractive DEBCONF_NONINTERACTIVE_SEEN=true LC_ALL=C LANGUAGE=C LANG=C \
-	sudo chroot $RFSDIR dpkg --configure -a
+	sudo chroot $RFSDIR eatmydata dpkg --configure -a
 
     fi
     sudo chroot $RFSDIR debian-package-installer $1 $4 $5 $3 $6 $7
@@ -137,7 +167,7 @@ setup_distribution_info () {
         echo DISTRIB_ID=Phytium > $tgtfile
         echo DISTRIB_RELEASE=1.0 >> $tgtfile
         echo DISTRIB_CODENAME=1.0 >> $tgtfile
-        echo 'DISTRIB_DESCRIPTION="Phytium Pi OS V2.1"' >> $tgtfile
+        echo 'DISTRIB_DESCRIPTION="Phytium Pi OS V2.2"' >> $tgtfile
 
         tgtfile=$RFSDIR/etc/update-motd.d/00-header
         echo '#!/bin/sh' > $tgtfile
@@ -187,7 +217,11 @@ full_rtf()
 	if grep -Eq "^BR2_PACKAGE_ROOTFS_DESKTOP=y$" ${BR2_CONFIG}; then
 		echo "desktop"
 	else
-		echo "base"
+		if grep -Eq "^BR2_PACKAGE_WESTON_QLAUNCHER=y$" ${BR2_CONFIG}; then
+			echo "weston"
+		else
+			echo "base"
+		fi
 	fi
 }
 

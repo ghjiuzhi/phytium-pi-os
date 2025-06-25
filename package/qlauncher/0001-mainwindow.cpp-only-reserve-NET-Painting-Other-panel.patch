@@ -1,0 +1,101 @@
+From b43b692edb7c56bfb460463ea79ba24af6b1f3e0 Mon Sep 17 00:00:00 2001
+From: lindongping2027 <lindongping2027@phytium.com.cn>
+Date: Thu, 24 Apr 2025 16:58:18 +0800
+Subject: [PATCH] mainwindow.cpp: only reserve NET\Painting\Other panel
+
+Signed-off-by: lindongping2027 <lindongping2027@phytium.com.cn>
+---
+ mainwindow.cpp | 62 ++++----------------------------------------------
+ 1 file changed, 4 insertions(+), 58 deletions(-)
+
+diff --git a/mainwindow.cpp b/mainwindow.cpp
+index 68dd0ae..504b2d7 100755
+--- a/mainwindow.cpp
++++ b/mainwindow.cpp
+@@ -124,79 +124,25 @@ namespace ui {
+ 
+ 	void MainWindow::initButtons()
+ 	{
+-		ActionButton *wifiButton = new ActionButton(0, 
+-											QIcon(":/icons/wifi2.png"), 
+-											QPixmap(":/icons/wifi_l.png"), 
+-											this);
+-		ActionButton *blueButton = new ActionButton(1, 
+-											QIcon(":/icons/bluetooth2.png"), 
+-											QPixmap(":/icons/bluetooth_l.png"), 
+-											this);
+ 		ActionButton *netButton = new ActionButton(2, 
+ 											QIcon(":/icons/net2.png"), 
+ 											QPixmap(":/icons/net_l.png"), 
+ 											this);
+-		ActionButton *internetButton = new ActionButton(3, 
+-											QIcon(":/icons/internet2.png"), 
+-											QPixmap(":/icons/internet_l.png"), 
+-											this);
+-		ActionButton *keyButton = new ActionButton(4, 
+-											QIcon(":/icons/key2.png"), 
+-											QPixmap(":/icons/irda_l.png"), 
+-											this);
+-#if 0
+-		ActionButton *irdaButton = new ActionButton(5, 
+-											QIcon(":/icons/irda2.png"), 
+-											QPixmap(":/icons/irda_l.png"), 
+-											this);
+-#endif
+ 		ActionButton *paintingButton = new ActionButton(5, 
+ 											QIcon(":/icons/painting2.png"), 
+ 											QPixmap(":/icons/painting_l.png"), 
+ 											this);
+-		ActionButton *cameraButton = new ActionButton(6, 
+-											QIcon(":/icons/camera2.png"), 
+-											QPixmap(":/icons/camera_l.png"), 
+-											this);
+-		ActionButton *videoButton = new ActionButton(7, 
+-											QIcon(":/icons/video2.png"), 
+-											QPixmap(":/icons/video_l.png"), 
+-											this);
+-		ActionButton *gameButton = new ActionButton(8, 
+-											QIcon(":/icons/game2.png"), 
+-											QPixmap(":/icons/game_l.png"), 
+-											this);
+-		ActionButton *tfButton = new ActionButton(9, 
+-											QIcon(":/icons/IFcard2.png"), 
+-											QPixmap(":/icons/IFcard_l.png"), 
+-											this);
+ 		ActionButton *otherButton = new ActionButton(10, 
+ 											QIcon(":/icons/other2.png"), 
+ 											QPixmap(":/icons/other_l.png"), 
+ 											this);
+ 
+-		mItemLayout->addWidget(wifiButton, 0, 0);
+-		mItemLayout->addWidget(blueButton, 0, 1);
+-		mItemLayout->addWidget(netButton, 0, 2);
+-		mItemLayout->addWidget(internetButton, 0, 3);
+-		mItemLayout->addWidget(keyButton, 0, 4);
+-		mItemLayout->addWidget(paintingButton, 1, 0);
+-		mItemLayout->addWidget(cameraButton, 1, 1);
+-		mItemLayout->addWidget(videoButton, 1, 2);
+-		mItemLayout->addWidget(gameButton, 1, 3);
+-		mItemLayout->addWidget(tfButton, 1, 4);
+-		mItemLayout->addWidget(otherButton, 2, 0);
+-
+-		connect(wifiButton, SIGNAL(clicked()), SLOT(onWifiButtonClicked()));
+-		connect(blueButton, SIGNAL(clicked()), SLOT(onBlueButtonClicked()));
++		mItemLayout->addWidget(netButton, 0, 0);
++		mItemLayout->addWidget(paintingButton, 0, 1);
++		mItemLayout->addWidget(otherButton, 0, 2);
++
+ 		connect(netButton, SIGNAL(clicked()), SLOT(onNetButtonClicked()));
+-		connect(internetButton, SIGNAL(clicked()), SLOT(onInternetButtonClicked()));
+-		connect(keyButton, SIGNAL(clicked()), SLOT(onKeyButtonClicked()));
+ 		connect(paintingButton, SIGNAL(clicked()), SLOT(onPaintingButtonClicked()));
+-		connect(cameraButton, SIGNAL(clicked()), SLOT(onCameraButtonClicked()));
+-		connect(videoButton, SIGNAL(clicked()), SLOT(onVideoButtonClicked()));
+-		connect(gameButton, SIGNAL(clicked()), SLOT(onGameButtonClicked()));
+-		connect(tfButton, SIGNAL(clicked()), SLOT(onTFButtonClicked()));
+ 		connect(otherButton, SIGNAL(clicked()), SLOT(onOtherButtonClicked()));
+ 	}
+ 
+-- 
+2.30.2
+
