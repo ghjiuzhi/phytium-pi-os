@@ -12,7 +12,7 @@ PHYTIUM_FREE_RTOS_CPU = $(call qstrip,$(BR2_PACKAGE_PHYTIUM_FREE_RTOS_CPU_NAME))
 
 define PHYTIUM_FREE_RTOS_CONFIGURE_CMDS
 	cd $(@D) && \
-	$(TARGET_MAKE_ENV) ./install.py
+	PATH=$(BR_PATH) ./install.py
 endef
 
 define PHYTIUM_FREE_RTOS_BUILD_CMDS
